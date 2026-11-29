@@ -288,6 +288,9 @@ const initiatePayment = async (req, res) => {
 // Handle successful payment callback.
 const paymentSuccess = async (req, res) => {
   const frontendUrl = process.env.FRONTEND_URL;
+  console.log("aamarPay success callback received");
+  console.log("Callback method:", req.method);
+  console.log("Callback body:", req.body);
 
   try {
     const transactionId = req.body.mer_txnid;
