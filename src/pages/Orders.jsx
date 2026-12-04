@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 
 function Orders() {
@@ -63,10 +64,7 @@ function Orders() {
           {error}
         </div>
 
-        <a
-          href="/login"
-          className="btn btn-primary"
-        >
+        <a href="/login" className="btn btn-primary">
           Login
         </a>
       </div>
@@ -80,25 +78,20 @@ function Orders() {
       <div className="mb-4">
         <h1>📦 My Orders</h1>
         <p className="text-muted">
-          View your order history and order status.
+          View your order history, order status and payment status.
         </p>
       </div>
 
       {/* No Orders */}
       {orders.length === 0 ? (
         <div className="text-center py-5">
-
           <div className="alert alert-info">
             You have not placed any orders yet.
           </div>
 
-          <a
-            href="/books"
-            className="btn btn-primary"
-          >
+          <a href="/books" className="btn btn-primary">
             Browse Books
           </a>
-
         </div>
       ) : (
 
@@ -111,41 +104,53 @@ function Orders() {
 
             {/* Order Header */}
             <div className="card-header">
-
-              <div className="d-flex justify-content-between align-items-center">
+              <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
 
                 <div>
                   <strong>
                     Order #
-                    {order._id
-                      .slice(-6)
-                      .toUpperCase()}
+                    {order._id.slice(-6).toUpperCase()}
                   </strong>
 
                   <div className="text-muted small">
                     Placed on{" "}
-                    {new Date(
-                      order.createdAt
-                    ).toLocaleDateString()}
+                    {new Date(order.createdAt).toLocaleDateString()}
                   </div>
                 </div>
 
-                <span
-                  className={`badge ${
-                    order.status === "Delivered"
-                      ? "bg-success"
-                      : order.status === "Cancelled"
-                      ? "bg-danger"
-                      : order.status === "Shipped"
-                      ? "bg-primary"
-                      : "bg-warning text-dark"
-                  }`}
-                >
-                  {order.status}
-                </span>
+                {/* Status Badges */}
+                <div className="d-flex gap-2 flex-wrap">
 
+                  {/* Order Status */}
+                  <span
+                    className={`badge ${
+                      order.status === "Delivered"
+                        ? "bg-success"
+                        : order.status === "Cancelled"
+                        ? "bg-danger"
+                        : order.status === "Shipped"
+                        ? "bg-primary"
+                        : "bg-warning text-dark"
+                    }`}
+                  >
+                    Order: {order.status || "Unknown"}
+                  </span>
+
+                  {/* Payment Status */}
+                  <span
+                    className={`badge ${
+                      order.paymentStatus === "Paid"
+                        ? "bg-success"
+                        : order.paymentStatus === "Failed"
+                        ? "bg-danger"
+                        : "bg-warning text-dark"
+                    }`}
+                  >
+                    Payment: {order.paymentStatus || "Unknown"}
+                  </span>
+
+                </div>
               </div>
-
             </div>
 
             {/* Order Body */}
@@ -175,17 +180,14 @@ function Orders() {
                   {/* Quantity */}
                   <div className="col-md-3">
                     <span>
-                      Quantity:{" "}
-                      {item.quantity}
+                      Quantity: {item.quantity}
                     </span>
                   </div>
 
                   {/* Subtotal */}
                   <div className="col-md-3 text-md-end">
                     <strong>
-                      ৳
-                      {item.price *
-                        item.quantity}
+                      ৳{item.price * item.quantity}
                     </strong>
                   </div>
 
@@ -206,7 +208,6 @@ function Orders() {
               </div>
 
             </div>
-
           </div>
         ))
       )}
