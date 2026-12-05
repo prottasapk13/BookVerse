@@ -28,6 +28,14 @@ const userSchema = new mongoose.Schema(
       default: "customer",
     },
 
+    // Wishlist
+    wishlist: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Book",
+      },
+    ],
+
     // Password reset fields
     passwordResetTokenHash: {
       type: String,
