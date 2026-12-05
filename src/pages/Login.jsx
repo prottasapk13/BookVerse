@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -43,12 +44,10 @@ function Login() {
           JSON.stringify(data.user)
         );
 
-        // Update Navbar immediately
         window.dispatchEvent(new Event("authChange"));
 
         setMessage("Login successful!");
 
-        // Go to Home
         navigate("/");
       } else {
         setMessage(data.message || "Login failed");
@@ -63,10 +62,8 @@ function Login() {
     <div className="container py-5">
       <div className="row justify-content-center">
         <div className="col-md-5">
-
           <div className="card shadow-sm">
             <div className="card-body p-4">
-
               <h2 className="text-center mb-4">
                 Login to BookVerse
               </h2>
@@ -78,7 +75,6 @@ function Login() {
               )}
 
               <form onSubmit={handleSubmit}>
-
                 <div className="mb-3">
                   <label className="form-label">
                     Email
@@ -95,7 +91,7 @@ function Login() {
                   />
                 </div>
 
-                <div className="mb-3">
+                <div className="mb-2">
                   <label className="form-label">
                     Password
                   </label>
@@ -111,26 +107,29 @@ function Login() {
                   />
                 </div>
 
+                {/* Forgot Password Link */}
+                <div className="text-end mb-3">
+                  <Link to="/forgot-password">
+                    Forgot Password?
+                  </Link>
+                </div>
+
                 <button
                   type="submit"
                   className="btn btn-primary w-100"
                 >
                   Login
                 </button>
-
               </form>
 
               <p className="text-center mt-3">
                 Don't have an account?{" "}
-
                 <Link to="/register">
                   Register
                 </Link>
               </p>
-
             </div>
           </div>
-
         </div>
       </div>
     </div>
@@ -138,4 +137,3 @@ function Login() {
 }
 
 export default Login;
-

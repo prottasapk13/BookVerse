@@ -1,11 +1,26 @@
+
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const crypto = require("crypto");
+const nodemailer = require("nodemailer");
 
 const User = require("../models/User");
 const { protect } = require("../middleware/authMiddleware");
 
 const router = express.Router();
+
+// =====================================================
+// EMAIL TRANSPORTER
+// =====================================================
+
+const transporter = nodemailer.createTransport({
+  service: "gmail",
+  auth: {
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS,
+  },
+});
 
 // =====================================================
 // REGISTER
@@ -141,6 +156,210 @@ router.post("/login", async (req, res) => {
 });
 
 // =====================================================
+// FORGOT PASSWORD
+// POST /api/auth/forgot-password
+// =====================================================
+
+router.post("/forgot-password", async (req, res) => {
+  let user;
+
+  try {
+    const { email } = req.body;
+
+    if (!email) {
+      return res.status(400).json({
+        message: "Please provide your email",
+      });
+    }
+
+    const cleanEmail = email.toLowerCase().trim();
+
+    user = await User.findOne({
+      email: cleanEmail,
+    });
+
+    // Do not reveal whether an email exists
+    if (!user) {
+      return res.status(200).json({
+        message:
+          "If an account exists with this email, a password reset link has been sent.",
+      });
+    }
+
+    // Create signed reset token (15 minutes)
+    const resetToken = jwt.sign(
+      {
+        id: user._id,
+        purpose: "password-reset",
+      },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "15m",
+      }
+    );
+
+    // Store only the SHA-256 hash of the token
+    const tokenHash = crypto
+      .createHash("sha256")
+      .update(resetToken)
+      .digest("hex");
+
+    user.passwordResetTokenHash = tokenHash;
+    user.passwordResetExpires = new Date(
+      Date.now() + 15 * 60 * 1000
+    );
+
+    await user.save();
+
+    // Create frontend reset URL
+    const frontendUrl = (
+      process.env.FRONTEND_URL ||
+      "http://localhost:5173"
+    ).replace(/\/+$/, "");
+
+    const resetUrl =
+      `${frontendUrl}/reset-password?token=${encodeURIComponent(resetToken)}`;
+
+    // Send reset email
+    await transporter.sendMail({
+      from: `"BookVerse" <${process.env.EMAIL_USER}>`,
+      to: user.email,
+      subject: "BookVerse - Password Reset",
+      text: `You requested a password reset.
+
+Open this link to reset your password:
+${resetUrl}
+
+This link expires in 15 minutes.
+
+If you did not request this, please ignore this email.`,
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto;">
+          <h2>BookVerse Password Reset</h2>
+          <p>We received a request to reset your password.</p>
+          <p>Click the button below to create a new password:</p>
+          <a href="${resetUrl}"
+             style="display: inline-block; padding: 12px 20px;
+             background-color: #2563eb; color: white;
+             text-decoration: none; border-radius: 5px;">
+            Reset Password
+          </a>
+          <p>This link expires in 15 minutes.</p>
+          <p>If you did not request this, you can ignore this email.</p>
+        </div>
+      `,
+    });
+
+    return res.status(200).json({
+      message:
+        "If an account exists with this email, a password reset link has been sent.",
+    });
+  } catch (error) {
+    console.error("FORGOT PASSWORD ERROR:", error);
+
+    // Clear token if email sending fails
+    if (user) {
+      user.passwordResetTokenHash = null;
+      user.passwordResetExpires = null;
+
+      await user.save().catch((saveError) => {
+        console.error("RESET TOKEN CLEANUP ERROR:", saveError);
+      });
+    }
+
+    return res.status(500).json({
+      message: "Unable to send password reset email. Please try again later.",
+    });
+  }
+});
+
+// =====================================================
+// RESET PASSWORD
+// POST /api/auth/reset-password
+// =====================================================
+
+router.post("/reset-password", async (req, res) => {
+  try {
+    const { token, password } = req.body;
+
+    if (!token || !password) {
+      return res.status(400).json({
+        message: "Token and new password are required",
+      });
+    }
+
+    if (typeof password !== "string" || password.length < 6) {
+      return res.status(400).json({
+        message: "Password must be at least 6 characters",
+      });
+    }
+
+    // Verify signed JWT
+    let decoded;
+
+    try {
+      decoded = jwt.verify(token, process.env.JWT_SECRET);
+    } catch (error) {
+      return res.status(400).json({
+        message: "Invalid or expired reset link",
+      });
+    }
+
+    // Check token purpose
+    if (decoded.purpose !== "password-reset") {
+      return res.status(400).json({
+        message: "Invalid reset token",
+      });
+    }
+
+    const user = await User.findById(decoded.id);
+
+    if (!user) {
+      return res.status(400).json({
+        message: "Invalid or expired reset link",
+      });
+    }
+
+    // Hash submitted token
+    const tokenHash = crypto
+      .createHash("sha256")
+      .update(token)
+      .digest("hex");
+
+    // Check stored token and expiration
+    if (
+      !user.passwordResetTokenHash ||
+      user.passwordResetTokenHash !== tokenHash ||
+      !user.passwordResetExpires ||
+      user.passwordResetExpires.getTime() <= Date.now()
+    ) {
+      return res.status(400).json({
+        message: "Invalid or expired reset link",
+      });
+    }
+
+    // Update password
+    user.password = await bcrypt.hash(password, 10);
+
+    // Make reset link unusable after successful reset
+    user.passwordResetTokenHash = null;
+    user.passwordResetExpires = null;
+
+    await user.save();
+
+    return res.status(200).json({
+      message: "Password reset successful. Please log in with your new password.",
+    });
+  } catch (error) {
+    console.error("RESET PASSWORD ERROR:", error);
+
+    return res.status(500).json({
+      message: "Password reset failed",
+    });
+  }
+});
+
+// =====================================================
 // UPDATE PROFILE
 // PUT /api/auth/profile
 // =====================================================
@@ -164,7 +383,6 @@ router.put("/profile", protect, async (req, res) => {
       });
     }
 
-    // Find the currently logged-in user
     const currentUser = await User.findById(req.user.id);
 
     if (!currentUser) {
@@ -173,7 +391,6 @@ router.put("/profile", protect, async (req, res) => {
       });
     }
 
-    // Only check for duplicate email if the email was changed
     if (cleanEmail !== currentUser.email) {
       const existingUser = await User.findOne({
         email: cleanEmail,
@@ -187,13 +404,11 @@ router.put("/profile", protect, async (req, res) => {
       }
     }
 
-    // Update name and email
     currentUser.name = cleanName;
     currentUser.email = cleanEmail;
 
     await currentUser.save();
 
-    // Create new token
     const token = jwt.sign(
       {
         id: currentUser._id,
@@ -226,6 +441,7 @@ router.put("/profile", protect, async (req, res) => {
     });
   }
 });
+
 // =====================================================
 // EXPORT ROUTER
 // =====================================================
