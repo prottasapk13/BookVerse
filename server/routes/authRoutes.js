@@ -3,24 +3,12 @@ const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
-const nodemailer = require("nodemailer");
+const { Resend } = require("resend");
 
 const User = require("../models/User");
 const { protect } = require("../middleware/authMiddleware");
 
 const router = express.Router();
-
-// =====================================================
-// EMAIL TRANSPORTER
-// =====================================================
-
-const transporter = nodemailer.createTransport({
-  service: "gmail",
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
-  },
-});
 
 // =====================================================
 // REGISTER
@@ -166,7 +154,7 @@ router.post("/forgot-password", async (req, res) => {
   try {
     const { email } = req.body;
 
-    if (!email) {
+    if (!email || typeof email !== "string") {
       return res.status(400).json({
         message: "Please provide your email",
       });
@@ -184,6 +172,11 @@ router.post("/forgot-password", async (req, res) => {
         message:
           "If an account exists with this email, a password reset link has been sent.",
       });
+    }
+
+    // Check Resend API key
+    if (!process.env.RESEND_API_KEY) {
+      throw new Error("RESEND_API_KEY is not configured");
     }
 
     // Create signed reset token (15 minutes)
@@ -205,6 +198,7 @@ router.post("/forgot-password", async (req, res) => {
       .digest("hex");
 
     user.passwordResetTokenHash = tokenHash;
+
     user.passwordResetExpires = new Date(
       Date.now() + 15 * 60 * 1000
     );
@@ -220,11 +214,17 @@ router.post("/forgot-password", async (req, res) => {
     const resetUrl =
       `${frontendUrl}/reset-password?token=${encodeURIComponent(resetToken)}`;
 
-    // Send reset email
-    await transporter.sendMail({
-      from: `"BookVerse" <${process.env.EMAIL_USER}>`,
-      to: user.email,
+    // Initialize Resend
+    const resend = new Resend(process.env.RESEND_API_KEY);
+
+    // Send password reset email using Resend API
+    const { error } = await resend.emails.send({
+      from: "BookVerse <onboarding@resend.dev>",
+
+      to: [user.email],
+
       subject: "BookVerse - Password Reset",
+
       text: `You requested a password reset.
 
 Open this link to reset your password:
@@ -233,27 +233,41 @@ ${resetUrl}
 This link expires in 15 minutes.
 
 If you did not request this, please ignore this email.`,
+
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto;">
           <h2>BookVerse Password Reset</h2>
+
           <p>We received a request to reset your password.</p>
+
           <p>Click the button below to create a new password:</p>
+
           <a href="${resetUrl}"
-             style="display: inline-block; padding: 12px 20px;
-             background-color: #2563eb; color: white;
-             text-decoration: none; border-radius: 5px;">
+             style="display: inline-block;
+             padding: 12px 20px;
+             background-color: #2563eb;
+             color: white;
+             text-decoration: none;
+             border-radius: 5px;">
             Reset Password
           </a>
+
           <p>This link expires in 15 minutes.</p>
+
           <p>If you did not request this, you can ignore this email.</p>
         </div>
       `,
     });
 
+    if (error) {
+      throw new Error(error.message);
+    }
+
     return res.status(200).json({
       message:
         "If an account exists with this email, a password reset link has been sent.",
     });
+
   } catch (error) {
     console.error("FORGOT PASSWORD ERROR:", error);
 
@@ -268,7 +282,8 @@ If you did not request this, please ignore this email.`,
     }
 
     return res.status(500).json({
-      message: "Unable to send password reset email. Please try again later.",
+      message:
+        "Unable to send password reset email. Please try again later.",
     });
   }
 });
@@ -348,7 +363,8 @@ router.post("/reset-password", async (req, res) => {
     await user.save();
 
     return res.status(200).json({
-      message: "Password reset successful. Please log in with your new password.",
+      message:
+        "Password reset successful. Please log in with your new password.",
     });
   } catch (error) {
     console.error("RESET PASSWORD ERROR:", error);
