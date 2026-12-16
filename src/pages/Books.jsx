@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useCart } from "../context/CartContext";
@@ -8,9 +9,13 @@ function Books() {
   const [category, setCategory] = useState("All");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [wishlistMessage, setWishlistMessage] = useState("");
+  const [addingBookId, setAddingBookId] = useState(null);
 
   const [searchParams] = useSearchParams();
   const { addToCart } = useCart();
+
+  const API = "https://bookverse-backend-hy7j.onrender.com/api";
 
   // Read category from URL
   useEffect(() => {
@@ -25,7 +30,7 @@ function Books() {
 
   // Load books
   useEffect(() => {
-    fetch("https://bookverse-backend-hy7j.onrender.com/api/books")
+    fetch(`${API}/books`)
       .then((response) => {
         if (!response.ok) {
           throw new Error("Failed to load books");
@@ -44,6 +49,43 @@ function Books() {
         setLoading(false);
       });
   }, []);
+
+  // Add book to wishlist
+  const addToWishlist = async (bookId) => {
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      setWishlistMessage("Please login to add books to your wishlist.");
+      return;
+    }
+
+    try {
+      setAddingBookId(bookId);
+      setWishlistMessage("");
+
+      const response = await fetch(
+        `${API}/wishlist/${bookId}`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to add book");
+      }
+
+      setWishlistMessage("❤️ Book added to your wishlist!");
+    } catch (err) {
+      setWishlistMessage(err.message);
+    } finally {
+      setAddingBookId(null);
+    }
+  };
 
   // Create category list
   const categories = [
@@ -98,6 +140,13 @@ function Books() {
       <h1 className="text-center mb-5">
         📚 All Books
       </h1>
+
+      {/* Wishlist Message */}
+      {wishlistMessage && (
+        <div className="alert alert-info">
+          {wishlistMessage}
+        </div>
+      )}
 
       {/* Search + Category */}
       <div className="row justify-content-center mb-5">
@@ -182,10 +231,20 @@ function Books() {
                   </h5>
 
                   <button
-                    className="btn btn-primary mt-auto"
+                    className="btn btn-primary mb-2"
                     onClick={() => addToCart(book)}
                   >
                     🛒 Add to Cart
+                  </button>
+
+                  <button
+                    className="btn btn-outline-danger"
+                    onClick={() => addToWishlist(book._id)}
+                    disabled={addingBookId === book._id}
+                  >
+                    {addingBookId === book._id
+                      ? "Adding..."
+                      : "❤️ Add to Wishlist"}
                   </button>
 
                 </div>
