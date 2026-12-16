@@ -1,0 +1,313 @@
+
+const request = require("supertest");
+const mongoose = require("mongoose");
+const jwt = require("jsonwebtoken");
+const { MongoMemoryReplSet } = require("mongodb-memory-server");
+
+const app = require("../app");
+const User = require("../models/User");
+const Book = require("../models/Book");
+const Order = require("../models/Order");
+const Coupon = require("../models/Coupon");
+
+jest.setTimeout(30000);
+
+let mongoServer;
+let user;
+let book;
+let token;
+
+const originalFetch = global.fetch;
+
+const createBook = async (overrides = {}) => {
+  return Book.create({
+    title: "Animal Farm",
+    author: "George Orwell",
+    price: 400,
+    category: "Fiction",
+    stock: 10,
+    ...overrides,
+  });
+};
+
+const createCoupon = async (overrides = {}) => {
+  return Coupon.create({
+    code: "BOOK10",
+    discountType: "percentage",
+    discountValue: 10,
+    minOrderAmount: 100,
+    maxDiscount: null,
+    usageLimit: 5,
+    usedCount: 0,
+    expiryDate: new Date(Date.now() + 86400000),
+    isActive: true,
+    ...overrides,
+  });
+};
+
+const initiatePayment = (body) => {
+  return request(app)
+    .post("/api/payment/initiate")
+    .set("Authorization", `Bearer ${token}`)
+    .send(body);
+};
+
+beforeAll(async () => {
+  process.env.JWT_SECRET = "test-secret";
+  process.env.AAMARPAY_STORE_ID = "test-store";
+  process.env.AAMARPAY_SIGNATURE_KEY = "test-signature";
+  process.env.BACKEND_URL = "http://localhost:5000";
+  process.env.FRONTEND_URL = "http://localhost:5173";
+
+  mongoServer = await MongoMemoryReplSet.create({
+    replSet: { count: 1 },
+  });
+
+  await mongoose.connect(mongoServer.getUri());
+
+  user = await User.create({
+    name: "Test Customer",
+    email: "payment@test.com",
+    password: "password123",
+    role: "customer",
+  });
+
+  token = jwt.sign(
+    {
+      id: user._id.toString(),
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    },
+    process.env.JWT_SECRET
+  );
+}, 30000);
+
+beforeEach(async () => {
+  await Promise.all([
+    Order.deleteMany({}),
+    Book.deleteMany({}),
+    Coupon.deleteMany({}),
+  ]);
+});
+
+afterAll(async () => {
+  global.fetch = originalFetch;
+
+  await mongoose.disconnect();
+
+  if (mongoServer) {
+    await mongoServer.stop();
+  }
+});
+
+describe("Payment API", () => {
+  test("should reject an empty cart", async () => {
+    const response = await initiatePayment({
+      items: [],
+      phone: "01712345678",
+      address: "Sylhet",
+      city: "Sylhet",
+      postcode: "3100",
+    });
+
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe("Your cart is empty.");
+  });
+
+  test("should reject an invalid phone number", async () => {
+    const response = await initiatePayment({
+      items: [{ book: new mongoose.Types.ObjectId(), quantity: 1 }],
+      phone: "12345",
+      address: "Sylhet",
+      city: "Sylhet",
+      postcode: "3100",
+    });
+
+    expect(response.status).toBe(400);
+    expect(response.body.message).toContain("11-digit");
+  });
+
+  test("should reject insufficient book stock", async () => {
+    book = await createBook({ stock: 2 });
+
+    const response = await initiatePayment({
+      items: [{ book: book._id, quantity: 3 }],
+      phone: "01712345678",
+      address: "Sylhet",
+      city: "Sylhet",
+      postcode: "3100",
+    });
+
+    expect(response.status).toBe(400);
+    expect(response.body.message).toContain("not have enough stock");
+  });
+
+  test("should create a payment session with the correct amount", async () => {
+    book = await createBook();
+
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        result: "true",
+        payment_url: "https://sandbox.aamarpay.com/payment/test",
+      }),
+    });
+
+    const response = await initiatePayment({
+      items: [{ book: book._id, quantity: 2 }],
+      phone: "01712345678",
+      address: "Zindabazar",
+      city: "Sylhet",
+      postcode: "3100",
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.body.subtotal).toBe(800);
+    expect(response.body.discountAmount).toBe(0);
+    expect(response.body.totalAmount).toBe(800);
+    expect(response.body.paymentUrl).toContain("aamarpay");
+
+    const order = await Order.findById(response.body.orderId);
+
+    expect(order).not.toBeNull();
+    expect(order.paymentStatus).toBe("Unpaid");
+    expect(order.totalAmount).toBe(800);
+    expect(order.transactionId).toBe(`BV${order._id}`);
+  });
+
+  test("should calculate coupon discount using database prices", async () => {
+    book = await createBook({ price: 500 });
+    await createCoupon();
+
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        result: "true",
+        payment_url: "https://sandbox.aamarpay.com/payment/test",
+      }),
+    });
+
+    const response = await initiatePayment({
+      items: [{ book: book._id, quantity: 2 }],
+      phone: "01712345678",
+      address: "Zindabazar",
+      city: "Sylhet",
+      postcode: "3100",
+      couponCode: "book10",
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.body.subtotal).toBe(1000);
+    expect(response.body.discountAmount).toBe(100);
+    expect(response.body.totalAmount).toBe(900);
+    expect(response.body.couponCode).toBe("BOOK10");
+  });
+
+  test("should reject an expired coupon", async () => {
+    book = await createBook();
+
+    await createCoupon({
+      expiryDate: new Date(Date.now() - 86400000),
+    });
+
+    const response = await initiatePayment({
+      items: [{ book: book._id, quantity: 1 }],
+      phone: "01712345678",
+      address: "Zindabazar",
+      city: "Sylhet",
+      postcode: "3100",
+      couponCode: "BOOK10",
+    });
+
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe("Coupon has expired.");
+  });
+
+  test("should mark order failed when aamarPay session creation fails", async () => {
+    book = await createBook();
+
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: false,
+      json: async () => ({
+        result: "false",
+        message: "Payment service unavailable",
+      }),
+    });
+
+    const response = await initiatePayment({
+      items: [{ book: book._id, quantity: 1 }],
+      phone: "01712345678",
+      address: "Zindabazar",
+      city: "Sylhet",
+      postcode: "3100",
+    });
+
+    expect(response.status).toBe(502);
+
+    const order = await Order.findOne({ user: user._id });
+
+    expect(order).not.toBeNull();
+    expect(order.paymentStatus).toBe("Failed");
+  });
+
+  test("should mark an order as paid and reduce stock only once", async () => {
+    book = await createBook({ stock: 10 });
+    await createCoupon();
+
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        result: "true",
+        payment_url: "https://sandbox.aamarpay.com/payment/test",
+      }),
+    });
+
+    const initiation = await initiatePayment({
+      items: [{ book: book._id, quantity: 1 }],
+      phone: "01712345678",
+      address: "Zindabazar",
+      city: "Sylhet",
+      postcode: "3100",
+      couponCode: "BOOK10",
+    });
+
+    expect(initiation.status).toBe(200);
+    expect(initiation.body.totalAmount).toBe(360);
+
+    const order = await Order.findById(initiation.body.orderId);
+
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        status_code: "2",
+        pay_status: "Successful",
+        mer_txnid: order.transactionId,
+        amount_bdt: "360.00",
+        currency: "BDT",
+        store_id: process.env.AAMARPAY_STORE_ID,
+      }),
+    });
+
+    const callback = () =>
+      request(app)
+        .post("/api/payment/ipn")
+        .send({ mer_txnid: order.transactionId });
+
+    const firstCallback = await callback();
+
+    expect(firstCallback.status).toBe(200);
+
+    const secondCallback = await callback();
+
+    expect(secondCallback.status).toBe(200);
+
+    const updatedOrder = await Order.findById(order._id);
+    const updatedBook = await Book.findById(book._id);
+    const updatedCoupon = await Coupon.findOne({ code: "BOOK10" });
+
+    expect(updatedOrder.paymentStatus).toBe("Paid");
+    expect(updatedBook.stock).toBe(9);
+    expect(updatedCoupon.usedCount).toBe(1);
+  });
+});

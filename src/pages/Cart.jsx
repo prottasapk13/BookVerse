@@ -19,13 +19,82 @@ function Cart() {
   const [city, setCity] = useState("");
   const [postcode, setPostcode] = useState("");
 
+  const [couponCode, setCouponCode] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [checkingCoupon, setCheckingCoupon] = useState(false);
+
   const navigate = useNavigate();
 
   const total = cart.reduce(
-    (sum, item) =>
-      sum + (item.price || 0) * item.quantity,
+    (sum, item) => sum + (item.price || 0) * item.quantity,
     0
   );
+
+  const finalTotal = appliedCoupon
+    ? appliedCoupon.finalAmount
+    : total;
+
+  const applyCoupon = async () => {
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      navigate("/login");
+      return;
+    }
+
+    if (!couponCode.trim()) {
+      setMessage("Please enter a coupon code.");
+      return;
+    }
+
+    try {
+      setCheckingCoupon(true);
+      setMessage("");
+
+      const response = await fetch(
+        "https://bookverse-backend-hy7j.onrender.com/api/coupons/validate",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            code: couponCode.trim(),
+            orderAmount: total,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setAppliedCoupon(null);
+        setMessage(data.message || "Invalid coupon.");
+        return;
+      }
+
+      setAppliedCoupon({
+        code: data.couponCode,
+        discount: data.discount,
+        finalAmount: data.finalAmount,
+      });
+
+      setCouponCode(data.couponCode);
+      setMessage("Coupon applied successfully!");
+    } catch (error) {
+      console.error("COUPON ERROR:", error);
+      setMessage("Unable to validate coupon.");
+    } finally {
+      setCheckingCoupon(false);
+    }
+  };
+
+  const removeCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponCode("");
+    setMessage("Coupon removed.");
+  };
 
   const handleCheckout = async (e) => {
     e.preventDefault();
@@ -42,7 +111,7 @@ function Cart() {
       return;
     }
 
-    if (!/^[0-9]{11}$/.test(phone)) {
+    if (!/^[0-9]{11}$/.test(phone.trim())) {
       setMessage("Please enter a valid 11-digit phone number.");
       return;
     }
@@ -68,6 +137,7 @@ function Cart() {
             address,
             city,
             postcode,
+            couponCode: appliedCoupon?.code || null,
           }),
         }
       );
@@ -84,12 +154,9 @@ function Cart() {
         return;
       }
 
-      // Redirect customer to SSLCOMMERZ
       window.location.href = data.paymentUrl;
-
     } catch (error) {
       console.error("CHECKOUT ERROR:", error);
-
       setMessage("Unable to connect to the server.");
     } finally {
       setPlacingOrder(false);
@@ -99,7 +166,7 @@ function Cart() {
   if (cart.length === 0) {
     return (
       <div className="container py-5 text-center">
-        <h1 className="mb-4">🛒 Shopping Cart</h1>
+        <h1 className="mb-4">Shopping Cart</h1>
 
         <div className="alert alert-info">
           Your cart is currently empty.
@@ -115,7 +182,7 @@ function Cart() {
   return (
     <div className="container py-5">
       <div className="d-flex justify-content-between align-items-center mb-4">
-        <h1>🛒 Shopping Cart</h1>
+        <h1>Shopping Cart</h1>
 
         <button
           className="btn btn-outline-danger"
@@ -126,7 +193,7 @@ function Cart() {
       </div>
 
       {message && (
-        <div className="alert alert-danger">
+        <div className="alert alert-info">
           {message}
         </div>
       )}
@@ -134,10 +201,7 @@ function Cart() {
       <div className="row">
         <div className="col-md-8">
           {cart.map((item) => (
-            <div
-              className="card mb-3 shadow-sm"
-              key={item._id}
-            >
+            <div className="card mb-3 shadow-sm" key={item._id}>
               <div className="card-body">
                 <div className="row align-items-center">
                   <div className="col-md-2">
@@ -158,11 +222,9 @@ function Cart() {
 
                   <div className="col-md-4">
                     <h5>{item.title}</h5>
-
                     <p className="text-muted mb-1">
                       {item.author}
                     </p>
-
                     <strong>৳{item.price}</strong>
                   </div>
 
@@ -218,8 +280,6 @@ function Cart() {
           ))}
         </div>
 
-        {/* ORDER SUMMARY AND CHECKOUT */}
-
         <div className="col-md-4">
           <div className="card shadow-sm">
             <div className="card-body">
@@ -227,7 +287,6 @@ function Cart() {
 
               <div className="d-flex justify-content-between mb-3">
                 <span>Items</span>
-
                 <span>
                   {cart.reduce(
                     (sum, item) => sum + item.quantity,
@@ -236,21 +295,72 @@ function Cart() {
                 </span>
               </div>
 
+              <div className="d-flex justify-content-between mb-3">
+                <span>Subtotal</span>
+                <span>৳{total.toFixed(2)}</span>
+              </div>
+
+              <hr />
+
+              <h5>Coupon Code</h5>
+
+              {!appliedCoupon ? (
+                <>
+                  <div className="input-group mb-3">
+                    <input
+                      type="text"
+                      className="form-control"
+                      placeholder="Enter coupon code"
+                      value={couponCode}
+                      onChange={(e) =>
+                        setCouponCode(e.target.value.toUpperCase())
+                      }
+                    />
+
+                    <button
+                      className="btn btn-outline-primary"
+                      type="button"
+                      onClick={applyCoupon}
+                      disabled={checkingCoupon}
+                    >
+                      {checkingCoupon ? "Checking..." : "Apply"}
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <div className="alert alert-success">
+                  <strong>{appliedCoupon.code}</strong> applied!
+
+                  <button
+                    className="btn btn-sm btn-outline-danger ms-2"
+                    onClick={removeCoupon}
+                  >
+                    Remove
+                  </button>
+                </div>
+              )}
+
+              {appliedCoupon && (
+                <div className="d-flex justify-content-between mb-3 text-success">
+                  <span>Discount</span>
+                  <span>
+                    -৳{appliedCoupon.discount.toFixed(2)}
+                  </span>
+                </div>
+              )}
+
               <hr />
 
               <div className="d-flex justify-content-between mb-4">
-                <strong>Total</strong>
-
+                <strong>Final Total</strong>
                 <strong className="text-primary">
-                  ৳{total}
+                  ৳{finalTotal.toFixed(2)}
                 </strong>
               </div>
 
               <hr />
 
-              <h5 className="mb-3">
-                Delivery Information
-              </h5>
+              <h5 className="mb-3">Delivery Information</h5>
 
               <form onSubmit={handleCheckout}>
                 <div className="mb-3">
@@ -286,9 +396,7 @@ function Cart() {
                 </div>
 
                 <div className="mb-3">
-                  <label className="form-label">
-                    City
-                  </label>
+                  <label className="form-label">City</label>
 
                   <input
                     type="text"
@@ -301,9 +409,7 @@ function Cart() {
                 </div>
 
                 <div className="mb-3">
-                  <label className="form-label">
-                    Postcode
-                  </label>
+                  <label className="form-label">Postcode</label>
 
                   <input
                     type="text"
@@ -322,7 +428,7 @@ function Cart() {
                 >
                   {placingOrder
                     ? "Connecting to Payment..."
-                    : "Pay with SSLCOMMERZ"}
+                    : "Pay with aamarPay"}
                 </button>
               </form>
 

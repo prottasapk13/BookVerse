@@ -2,13 +2,28 @@
 const mongoose = require("mongoose");
 const Order = require("../models/Order");
 const Book = require("../models/Book");
+const Coupon = require("../models/Coupon");
 
 const AAMARPAY_BASE_URL =
   process.env.AAMARPAY_BASE_URL || "https://sandbox.aamarpay.com";
 
 const AAMARPAY_PAYMENT_URL = `${AAMARPAY_BASE_URL}/jsonpost.php`;
-
 const AAMARPAY_VERIFY_URL = `${AAMARPAY_BASE_URL}/api/v1/trxcheck/request.php`;
+
+const calculateDiscount = (coupon, amount) => {
+  let discount =
+    coupon.discountType === "percentage"
+      ? (amount * coupon.discountValue) / 100
+      : coupon.discountValue;
+
+  if (coupon.maxDiscount !== null) {
+    discount = Math.min(discount, coupon.maxDiscount);
+  }
+
+  discount = Math.min(discount, amount);
+
+  return Math.round(discount * 100) / 100;
+};
 
 // Verify payment directly with aamarPay.
 const validateTransaction = async (transactionId, order) => {
@@ -34,6 +49,7 @@ const validateTransaction = async (transactionId, order) => {
   const matchingTransaction = result.mer_txnid === order.transactionId;
 
   const paidAmount = Number(result.amount_bdt || result.amount);
+
   const matchingAmount =
     Number.isFinite(paidAmount) &&
     paidAmount.toFixed(2) === Number(order.totalAmount).toFixed(2);
@@ -57,7 +73,7 @@ const validateTransaction = async (transactionId, order) => {
   return result;
 };
 
-// Mark order as paid and reduce stock only once.
+// Mark order as paid and update stock/coupon only once.
 const completePaidOrder = async (orderId) => {
   const session = await mongoose.startSession();
 
@@ -80,6 +96,7 @@ const completePaidOrder = async (orderId) => {
         throw new Error("This order is not awaiting payment.");
       }
 
+      // Reduce book stock.
       for (const item of order.items) {
         const stockUpdate = await Book.updateOne(
           {
@@ -97,10 +114,36 @@ const completePaidOrder = async (orderId) => {
         }
       }
 
+      // Increase coupon usage after successful payment.
+      if (order.couponCode) {
+        const couponUpdate = await Coupon.updateOne(
+          {
+            code: order.couponCode,
+            $or: [
+              { usageLimit: null },
+              {
+                $expr: {
+                  $lt: ["$usedCount", "$usageLimit"],
+                },
+              },
+            ],
+          },
+          {
+            $inc: { usedCount: 1 },
+          },
+          { session }
+        );
+
+        if (couponUpdate.modifiedCount !== 1) {
+          throw new Error("Coupon usage limit has been reached.");
+        }
+      }
+
       order.paymentStatus = "Paid";
       order.status = "Pending";
 
       await order.save({ session });
+
       completedOrder = order;
     });
 
@@ -115,7 +158,14 @@ const initiatePayment = async (req, res) => {
   let order;
 
   try {
-    const { items, phone, address, city, postcode } = req.body;
+    const {
+      items,
+      phone,
+      address,
+      city,
+      postcode,
+      couponCode,
+    } = req.body;
 
     if (!Array.isArray(items) || items.length === 0) {
       return res.status(400).json({ message: "Your cart is empty." });
@@ -151,9 +201,10 @@ const initiatePayment = async (req, res) => {
       });
     }
 
-    let totalAmount = 0;
+    let subtotal = 0;
     const orderItems = [];
 
+    // Calculate prices using database values.
     for (const item of items) {
       if (!mongoose.Types.ObjectId.isValid(item.book)) {
         return res.status(400).json({ message: "Invalid book ID." });
@@ -188,10 +239,56 @@ const initiatePayment = async (req, res) => {
         quantity,
       });
 
-      totalAmount += price * quantity;
+      subtotal += price * quantity;
     }
 
-    totalAmount = Number(totalAmount.toFixed(2));
+    subtotal = Number(subtotal.toFixed(2));
+
+    let discountAmount = 0;
+    let appliedCouponCode = null;
+
+    // Validate coupon using server-calculated subtotal.
+    if (couponCode && couponCode.trim()) {
+      const normalizedCode = couponCode.trim().toUpperCase();
+
+      const coupon = await Coupon.findOne({
+        code: normalizedCode,
+      });
+
+      if (!coupon || !coupon.isActive) {
+        return res.status(400).json({
+          message: "Invalid or inactive coupon.",
+        });
+      }
+
+      if (coupon.expiryDate <= new Date()) {
+        return res.status(400).json({
+          message: "Coupon has expired.",
+        });
+      }
+
+      if (
+        coupon.usageLimit !== null &&
+        coupon.usedCount >= coupon.usageLimit
+      ) {
+        return res.status(400).json({
+          message: "Coupon usage limit reached.",
+        });
+      }
+
+      if (subtotal < coupon.minOrderAmount) {
+        return res.status(400).json({
+          message: `Minimum order amount is ${coupon.minOrderAmount} BDT.`,
+        });
+      }
+
+      discountAmount = calculateDiscount(coupon, subtotal);
+      appliedCouponCode = coupon.code;
+    }
+
+    const totalAmount = Number(
+      (subtotal - discountAmount).toFixed(2)
+    );
 
     if (totalAmount < 10 || totalAmount > 500000) {
       return res.status(400).json({
@@ -203,6 +300,9 @@ const initiatePayment = async (req, res) => {
     order = await Order.create({
       user: req.user.id,
       items: orderItems,
+      subtotal,
+      couponCode: appliedCouponCode,
+      discountAmount,
       totalAmount,
       status: "Pending",
       paymentStatus: "Unpaid",
@@ -270,6 +370,10 @@ const initiatePayment = async (req, res) => {
       message: "Payment session created.",
       paymentUrl: result.payment_url,
       orderId: order._id,
+      subtotal,
+      discountAmount,
+      totalAmount,
+      couponCode: appliedCouponCode,
     });
   } catch (error) {
     console.error("aamarPay initiation error:", error);
@@ -288,9 +392,6 @@ const initiatePayment = async (req, res) => {
 // Handle successful payment callback.
 const paymentSuccess = async (req, res) => {
   const frontendUrl = process.env.FRONTEND_URL;
-  console.log("aamarPay success callback received");
-  console.log("Callback method:", req.method);
-  console.log("Callback body:", req.body);
 
   try {
     const transactionId = req.body.mer_txnid;
@@ -299,9 +400,7 @@ const paymentSuccess = async (req, res) => {
       return res.redirect(`${frontendUrl}/payment/failed`);
     }
 
-    const order = await Order.findOne({
-      transactionId,
-    });
+    const order = await Order.findOne({ transactionId });
 
     if (!order) {
       return res.redirect(`${frontendUrl}/payment/failed`);
@@ -326,13 +425,8 @@ const paymentFail = async (req, res) => {
 
     if (transactionId) {
       await Order.updateOne(
-        {
-          transactionId,
-          paymentStatus: "Unpaid",
-        },
-        {
-          $set: { paymentStatus: "Failed" },
-        }
+        { transactionId, paymentStatus: "Unpaid" },
+        { $set: { paymentStatus: "Failed" } }
       );
     }
   } catch (error) {
@@ -349,13 +443,8 @@ const paymentCancel = async (req, res) => {
 
     if (transactionId) {
       await Order.updateOne(
-        {
-          transactionId,
-          paymentStatus: "Unpaid",
-        },
-        {
-          $set: { paymentStatus: "Failed" },
-        }
+        { transactionId, paymentStatus: "Unpaid" },
+        { $set: { paymentStatus: "Failed" } }
       );
     }
   } catch (error) {
@@ -365,7 +454,7 @@ const paymentCancel = async (req, res) => {
   return res.redirect(`${process.env.FRONTEND_URL}/payment/cancelled`);
 };
 
-// Optional notification handler.
+// Payment notification handler.
 const paymentIPN = async (req, res) => {
   try {
     const transactionId = req.body.mer_txnid;

@@ -37,7 +37,28 @@ const orderSchema = new mongoose.Schema(
       },
     ],
 
-    // Total order amount
+    // Total amount before discount
+    subtotal: {
+    type: Number,
+    min: 0,
+   },
+
+    // Applied coupon code
+    couponCode: {
+      type: String,
+      default: null,
+      trim: true,
+      uppercase: true,
+    },
+
+    // Discount amount
+    discountAmount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    // Final amount after discount
     totalAmount: {
       type: Number,
       required: true,
@@ -64,7 +85,7 @@ const orderSchema = new mongoose.Schema(
       default: "Unpaid",
     },
 
-    // SSLCOMMERZ transaction ID
+    // Payment transaction ID
     transactionId: {
       type: String,
       default: null,
