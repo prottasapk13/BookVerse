@@ -1,9 +1,13 @@
+
 import { useEffect, useState } from "react";
+
+const API = "https://bookverse-backend-hy7j.onrender.com/api";
 
 function AdminDashboard() {
   const [books, setBooks] = useState([]);
   const [orders, setOrders] = useState([]);
   const [users, setUsers] = useState([]);
+  const [coupons, setCoupons] = useState([]);
 
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
@@ -20,6 +24,17 @@ function AdminDashboard() {
 
   const [editingId, setEditingId] = useState(null);
 
+  // COUPON FORM
+  const [couponForm, setCouponForm] = useState({
+    code: "",
+    discountType: "percentage",
+    discountValue: "",
+    minOrderAmount: "0",
+    maxDiscount: "",
+    usageLimit: "",
+    expiryDate: "",
+  });
+
   const token = localStorage.getItem("token");
 
   const authHeaders = {
@@ -33,10 +48,7 @@ function AdminDashboard() {
 
   const fetchBooks = async () => {
     try {
-      const response = await fetch(
-        "https://bookverse-backend-hy7j.onrender.com/api/books"
-      );
-
+      const response = await fetch(`${API}/books`);
       const data = await response.json();
 
       if (response.ok) {
@@ -56,23 +68,18 @@ function AdminDashboard() {
 
   const fetchOrders = async () => {
     try {
-      const response = await fetch(
-        "https://bookverse-backend-hy7j.onrender.com/api/orders",
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await fetch(`${API}/orders`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
       const data = await response.json();
 
       if (response.ok) {
         setOrders(data);
       } else {
-        setMessage(
-          data.message || "Failed to load orders"
-        );
+        setMessage(data.message || "Failed to load orders");
       }
     } catch (error) {
       console.error("FETCH ORDERS ERROR:", error);
@@ -85,26 +92,46 @@ function AdminDashboard() {
 
   const fetchUsers = async () => {
     try {
-      const response = await fetch(
-        "https://bookverse-backend-hy7j.onrender.com/api/admin/users",
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await fetch(`${API}/admin/users`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
       const data = await response.json();
 
       if (response.ok) {
         setUsers(data);
       } else {
-        setMessage(
-          data.message || "Failed to load users"
-        );
+        setMessage(data.message || "Failed to load users");
       }
     } catch (error) {
       console.error("FETCH USERS ERROR:", error);
+    }
+  };
+
+  // =====================================================
+  // FETCH COUPONS
+  // =====================================================
+
+  const fetchCoupons = async () => {
+    try {
+      const response = await fetch(`${API}/coupons`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setCoupons(data);
+      } else {
+        setMessage(data.message || "Failed to load coupons");
+      }
+    } catch (error) {
+      console.error("FETCH COUPONS ERROR:", error);
+      setMessage("Unable to load coupons");
     }
   };
 
@@ -116,9 +143,12 @@ function AdminDashboard() {
     const loadData = async () => {
       setLoading(true);
 
-      await fetchBooks();
-      await fetchOrders();
-      await fetchUsers();
+      await Promise.all([
+        fetchBooks(),
+        fetchOrders(),
+        fetchUsers(),
+        fetchCoupons(),
+      ]);
 
       setLoading(false);
     };
@@ -127,7 +157,7 @@ function AdminDashboard() {
   }, []);
 
   // =====================================================
-  // FORM CHANGE
+  // BOOK FORM CHANGE
   // =====================================================
 
   const handleChange = (e) => {
@@ -146,8 +176,8 @@ function AdminDashboard() {
 
     try {
       const url = editingId
-        ? `https://bookverse-backend-hy7j.onrender.com/api/books/${editingId}`
-        : "https://bookverse-backend-hy7j.onrender.com/api/books";
+        ? `${API}/books/${editingId}`
+        : `${API}/books`;
 
       const method = editingId ? "PUT" : "POST";
 
@@ -168,9 +198,7 @@ function AdminDashboard() {
       const data = await response.json();
 
       if (!response.ok) {
-        setMessage(
-          data.message || "Book operation failed"
-        );
+        setMessage(data.message || "Book operation failed");
         return;
       }
 
@@ -220,30 +248,22 @@ function AdminDashboard() {
       "Are you sure you want to delete this book?"
     );
 
-    if (!confirmed) {
-      return;
-    }
+    if (!confirmed) return;
 
     try {
-      const response = await fetch(
-        `https://bookverse-backend-hy7j.onrender.com/api/books/${id}`,
-        {
-          method: "DELETE",
-          headers: authHeaders,
-        }
-      );
+      const response = await fetch(`${API}/books/${id}`, {
+        method: "DELETE",
+        headers: authHeaders,
+      });
 
       const data = await response.json();
 
       if (!response.ok) {
-        setMessage(
-          data.message || "Failed to delete book"
-        );
+        setMessage(data.message || "Failed to delete book");
         return;
       }
 
       setMessage("Book deleted successfully!");
-
       await fetchBooks();
     } catch (error) {
       console.error("DELETE BOOK ERROR:", error);
@@ -257,28 +277,20 @@ function AdminDashboard() {
 
   const handleOrderStatus = async (id, status) => {
     try {
-      const response = await fetch(
-        `https://bookverse-backend-hy7j.onrender.com/api/orders/${id}`,
-        {
-          method: "PUT",
-          headers: authHeaders,
-          body: JSON.stringify({
-            status,
-          }),
-        }
-      );
+      const response = await fetch(`${API}/orders/${id}`, {
+        method: "PUT",
+        headers: authHeaders,
+        body: JSON.stringify({ status }),
+      });
 
       const data = await response.json();
 
       if (!response.ok) {
-        setMessage(
-          data.message || "Failed to update order"
-        );
+        setMessage(data.message || "Failed to update order");
         return;
       }
 
       setMessage("Order status updated!");
-
       await fetchOrders();
     } catch (error) {
       console.error("ORDER UPDATE ERROR:", error);
@@ -292,28 +304,20 @@ function AdminDashboard() {
 
   const handleUserRole = async (id, role) => {
     try {
-      const response = await fetch(
-        `https://bookverse-backend-hy7j.onrender.com/api/admin/users/${id}`,
-        {
-          method: "PUT",
-          headers: authHeaders,
-          body: JSON.stringify({
-            role,
-          }),
-        }
-      );
+      const response = await fetch(`${API}/admin/users/${id}`, {
+        method: "PUT",
+        headers: authHeaders,
+        body: JSON.stringify({ role }),
+      });
 
       const data = await response.json();
 
       if (!response.ok) {
-        setMessage(
-          data.message || "Failed to update user"
-        );
+        setMessage(data.message || "Failed to update user");
         return;
       }
 
       setMessage("User role updated successfully!");
-
       await fetchUsers();
     } catch (error) {
       console.error("UPDATE USER ERROR:", error);
@@ -330,30 +334,22 @@ function AdminDashboard() {
       "Are you sure you want to delete this user?"
     );
 
-    if (!confirmed) {
-      return;
-    }
+    if (!confirmed) return;
 
     try {
-      const response = await fetch(
-        `https://bookverse-backend-hy7j.onrender.com/api/admin/users/${id}`,
-        {
-          method: "DELETE",
-          headers: authHeaders,
-        }
-      );
+      const response = await fetch(`${API}/admin/users/${id}`, {
+        method: "DELETE",
+        headers: authHeaders,
+      });
 
       const data = await response.json();
 
       if (!response.ok) {
-        setMessage(
-          data.message || "Failed to delete user"
-        );
+        setMessage(data.message || "Failed to delete user");
         return;
       }
 
       setMessage("User deleted successfully!");
-
       await fetchUsers();
     } catch (error) {
       console.error("DELETE USER ERROR:", error);
@@ -362,7 +358,99 @@ function AdminDashboard() {
   };
 
   // =====================================================
-  // RESET FORM
+  // COUPON FORM CHANGE
+  // =====================================================
+
+  const handleCouponChange = (e) => {
+    setCouponForm({
+      ...couponForm,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  // =====================================================
+  // CREATE COUPON
+  // =====================================================
+
+  const handleCreateCoupon = async (e) => {
+    e.preventDefault();
+
+    try {
+      const response = await fetch(`${API}/coupons`, {
+        method: "POST",
+        headers: authHeaders,
+        body: JSON.stringify({
+          code: couponForm.code.trim().toUpperCase(),
+          discountType: couponForm.discountType,
+          discountValue: Number(couponForm.discountValue),
+          minOrderAmount: Number(couponForm.minOrderAmount || 0),
+          maxDiscount:
+            couponForm.maxDiscount === ""
+              ? null
+              : Number(couponForm.maxDiscount),
+          usageLimit:
+            couponForm.usageLimit === ""
+              ? null
+              : Number(couponForm.usageLimit),
+          expiryDate: `${couponForm.expiryDate}T23:59:59`,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setMessage(data.message || "Failed to create coupon");
+        return;
+      }
+
+      setMessage("Coupon created successfully!");
+
+      setCouponForm({
+        code: "",
+        discountType: "percentage",
+        discountValue: "",
+        minOrderAmount: "0",
+        maxDiscount: "",
+        usageLimit: "",
+        expiryDate: "",
+      });
+
+      await fetchCoupons();
+    } catch (error) {
+      console.error("CREATE COUPON ERROR:", error);
+      setMessage("Unable to connect to server");
+    }
+  };
+
+  // =====================================================
+  // ACTIVATE / DEACTIVATE COUPON
+  // =====================================================
+
+  const handleCouponStatus = async (id, isActive) => {
+    try {
+      const response = await fetch(`${API}/coupons/${id}`, {
+        method: "PATCH",
+        headers: authHeaders,
+        body: JSON.stringify({ isActive }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setMessage(data.message || "Failed to update coupon");
+        return;
+      }
+
+      setMessage("Coupon status updated successfully!");
+      await fetchCoupons();
+    } catch (error) {
+      console.error("COUPON STATUS ERROR:", error);
+      setMessage("Unable to connect to server");
+    }
+  };
+
+  // =====================================================
+  // RESET BOOK FORM
   // =====================================================
 
   const resetForm = () => {
@@ -403,8 +491,13 @@ function AdminDashboard() {
       </h1>
 
       {message && (
-        <div className="alert alert-info">
+        <div className="alert alert-info alert-dismissible">
           {message}
+          <button
+            type="button"
+            className="btn-close"
+            onClick={() => setMessage("")}
+          />
         </div>
       )}
 
@@ -420,16 +513,10 @@ function AdminDashboard() {
           </h3>
 
           <form onSubmit={handleSubmit}>
-
             <div className="row">
 
-              {/* TITLE */}
-
               <div className="col-md-6 mb-3">
-                <label className="form-label">
-                  Title
-                </label>
-
+                <label className="form-label">Title</label>
                 <input
                   type="text"
                   name="title"
@@ -440,13 +527,8 @@ function AdminDashboard() {
                 />
               </div>
 
-              {/* AUTHOR */}
-
               <div className="col-md-6 mb-3">
-                <label className="form-label">
-                  Author
-                </label>
-
+                <label className="form-label">Author</label>
                 <input
                   type="text"
                   name="author"
@@ -457,13 +539,8 @@ function AdminDashboard() {
                 />
               </div>
 
-              {/* PRICE */}
-
               <div className="col-md-6 mb-3">
-                <label className="form-label">
-                  Price
-                </label>
-
+                <label className="form-label">Price</label>
                 <input
                   type="number"
                   name="price"
@@ -475,13 +552,8 @@ function AdminDashboard() {
                 />
               </div>
 
-              {/* STOCK */}
-
               <div className="col-md-6 mb-3">
-                <label className="form-label">
-                  Stock
-                </label>
-
+                <label className="form-label">Stock</label>
                 <input
                   type="number"
                   name="stock"
@@ -492,13 +564,8 @@ function AdminDashboard() {
                 />
               </div>
 
-              {/* CATEGORY */}
-
               <div className="col-md-6 mb-3">
-                <label className="form-label">
-                  Category
-                </label>
-
+                <label className="form-label">Category</label>
                 <input
                   type="text"
                   name="category"
@@ -509,13 +576,8 @@ function AdminDashboard() {
                 />
               </div>
 
-              {/* IMAGE URL */}
-
               <div className="col-md-6 mb-3">
-                <label className="form-label">
-                  Image URL
-                </label>
-
+                <label className="form-label">Image URL</label>
                 <input
                   type="url"
                   name="image"
@@ -526,13 +588,8 @@ function AdminDashboard() {
                 />
               </div>
 
-              {/* DESCRIPTION */}
-
               <div className="col-12 mb-3">
-                <label className="form-label">
-                  Description
-                </label>
-
+                <label className="form-label">Description</label>
                 <textarea
                   name="description"
                   className="form-control"
@@ -545,10 +602,7 @@ function AdminDashboard() {
 
             </div>
 
-            <button
-              type="submit"
-              className="btn btn-primary me-2"
-            >
+            <button type="submit" className="btn btn-primary me-2">
               {editingId ? "Update Book" : "Add Book"}
             </button>
 
@@ -561,9 +615,7 @@ function AdminDashboard() {
                 Cancel Edit
               </button>
             )}
-
           </form>
-
         </div>
       </div>
 
@@ -574,15 +626,12 @@ function AdminDashboard() {
       <div className="card shadow-sm mb-5">
         <div className="card-body">
 
-          <h3 className="mb-4">
-            Manage Books
-          </h3>
+          <h3 className="mb-4">Manage Books</h3>
 
           {books.length === 0 ? (
             <p>No books available.</p>
           ) : (
             <div className="table-responsive">
-
               <table className="table table-bordered table-hover">
 
                 <thead>
@@ -598,10 +647,8 @@ function AdminDashboard() {
                 </thead>
 
                 <tbody>
-
                   {books.map((book) => (
                     <tr key={book._id}>
-
                       <td>
                         {book.image ? (
                           <img
@@ -619,13 +666,9 @@ function AdminDashboard() {
                       </td>
 
                       <td>{book.title}</td>
-
                       <td>{book.author}</td>
-
                       <td>৳{book.price}</td>
-
                       <td>{book.category}</td>
-
                       <td>{book.stock ?? 0}</td>
 
                       <td>
@@ -638,21 +681,236 @@ function AdminDashboard() {
 
                         <button
                           className="btn btn-danger btn-sm"
-                          onClick={() =>
-                            handleDelete(book._id)
-                          }
+                          onClick={() => handleDelete(book._id)}
                         >
                           Delete
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* =================================================
+          MANAGE COUPONS
+      ================================================= */}
+
+      <div className="card shadow-sm mb-5">
+        <div className="card-body">
+
+          <h3 className="mb-4">Manage Coupons</h3>
+
+          <h5 className="mb-3">Create New Coupon</h5>
+
+          <form onSubmit={handleCreateCoupon}>
+            <div className="row">
+
+              <div className="col-md-6 mb-3">
+                <label className="form-label">Coupon Code</label>
+                <input
+                  type="text"
+                  name="code"
+                  className="form-control"
+                  placeholder="Example: BOOK10"
+                  value={couponForm.code}
+                  onChange={handleCouponChange}
+                  required
+                />
+              </div>
+
+              <div className="col-md-6 mb-3">
+                <label className="form-label">Discount Type</label>
+                <select
+                  name="discountType"
+                  className="form-select"
+                  value={couponForm.discountType}
+                  onChange={handleCouponChange}
+                >
+                  <option value="percentage">Percentage (%)</option>
+                  <option value="fixed">Fixed Amount (৳)</option>
+                </select>
+              </div>
+
+              <div className="col-md-6 mb-3">
+                <label className="form-label">
+                  Discount Value
+                </label>
+                <input
+                  type="number"
+                  name="discountValue"
+                  className="form-control"
+                  placeholder="Enter discount"
+                  value={couponForm.discountValue}
+                  onChange={handleCouponChange}
+                  min="1"
+                  max={
+                    couponForm.discountType === "percentage"
+                      ? "100"
+                      : undefined
+                  }
+                  required
+                />
+              </div>
+
+              <div className="col-md-6 mb-3">
+                <label className="form-label">
+                  Minimum Order Amount (৳)
+                </label>
+                <input
+                  type="number"
+                  name="minOrderAmount"
+                  className="form-control"
+                  value={couponForm.minOrderAmount}
+                  onChange={handleCouponChange}
+                  min="0"
+                />
+              </div>
+
+              <div className="col-md-6 mb-3">
+                <label className="form-label">
+                  Maximum Discount (৳)
+                </label>
+                <input
+                  type="number"
+                  name="maxDiscount"
+                  className="form-control"
+                  placeholder="Leave empty for no limit"
+                  value={couponForm.maxDiscount}
+                  onChange={handleCouponChange}
+                  min="0"
+                />
+              </div>
+
+              <div className="col-md-6 mb-3">
+                <label className="form-label">
+                  Usage Limit
+                </label>
+                <input
+                  type="number"
+                  name="usageLimit"
+                  className="form-control"
+                  placeholder="Leave empty for unlimited"
+                  value={couponForm.usageLimit}
+                  onChange={handleCouponChange}
+                  min="1"
+                />
+              </div>
+
+              <div className="col-md-6 mb-3">
+                <label className="form-label">
+                  Expiry Date
+                </label>
+                <input
+                  type="date"
+                  name="expiryDate"
+                  className="form-control"
+                  value={couponForm.expiryDate}
+                  onChange={handleCouponChange}
+                  min={new Date().toLocaleDateString("en-CA")}
+                  required
+                />
+              </div>
+
+            </div>
+
+            <button type="submit" className="btn btn-primary">
+              Create Coupon
+            </button>
+          </form>
+
+          <hr className="my-4" />
+
+          <h5 className="mb-3">Existing Coupons</h5>
+
+          {coupons.length === 0 ? (
+            <p>No coupons available.</p>
+          ) : (
+            <div className="table-responsive">
+              <table className="table table-bordered table-hover">
+
+                <thead>
+                  <tr>
+                    <th>Code</th>
+                    <th>Discount</th>
+                    <th>Minimum Order</th>
+                    <th>Usage</th>
+                    <th>Expiry Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {coupons.map((coupon) => (
+                    <tr key={coupon._id}>
+
+                      <td>
+                        <strong>{coupon.code}</strong>
+                      </td>
+
+                      <td>
+                        {coupon.discountType === "percentage"
+                          ? `${coupon.discountValue}%`
+                          : `৳${coupon.discountValue}`}
+                      </td>
+
+                      <td>
+                        ৳{coupon.minOrderAmount ?? 0}
+                      </td>
+
+                      <td>
+                        {coupon.usedCount ?? 0} /{" "}
+                        {coupon.usageLimit ?? "Unlimited"}
+                      </td>
+
+                      <td>
+                        {new Date(
+                          coupon.expiryDate
+                        ).toLocaleDateString()}
+                      </td>
+
+                      <td>
+                        <span
+                          className={`badge ${
+                            coupon.isActive
+                              ? "bg-success"
+                              : "bg-secondary"
+                          }`}
+                        >
+                          {coupon.isActive ? "Active" : "Inactive"}
+                        </span>
+                      </td>
+
+                      <td>
+                        <button
+                          className={`btn btn-sm ${
+                            coupon.isActive
+                              ? "btn-warning"
+                              : "btn-success"
+                          }`}
+                          onClick={() =>
+                            handleCouponStatus(
+                              coupon._id,
+                              !coupon.isActive
+                            )
+                          }
+                        >
+                          {coupon.isActive
+                            ? "Deactivate"
+                            : "Activate"}
                         </button>
                       </td>
 
                     </tr>
                   ))}
-
                 </tbody>
 
               </table>
-
             </div>
           )}
 
@@ -666,15 +924,12 @@ function AdminDashboard() {
       <div className="card shadow-sm mb-5">
         <div className="card-body">
 
-          <h3 className="mb-4">
-            Manage Users
-          </h3>
+          <h3 className="mb-4">Manage Users</h3>
 
           {users.length === 0 ? (
             <p>No users found.</p>
           ) : (
             <div className="table-responsive">
-
               <table className="table table-bordered table-hover">
 
                 <thead>
@@ -688,12 +943,10 @@ function AdminDashboard() {
                 </thead>
 
                 <tbody>
-
                   {users.map((user) => (
                     <tr key={user._id}>
 
                       <td>{user.name}</td>
-
                       <td>{user.email}</td>
 
                       <td>
@@ -719,7 +972,6 @@ function AdminDashboard() {
                       </td>
 
                       <td>
-
                         <select
                           className="form-select form-select-sm d-inline-block me-2"
                           style={{ width: "140px" }}
@@ -734,7 +986,6 @@ function AdminDashboard() {
                           <option value="customer">
                             Customer
                           </option>
-
                           <option value="admin">
                             Admin
                           </option>
@@ -748,19 +999,15 @@ function AdminDashboard() {
                         >
                           Delete
                         </button>
-
                       </td>
 
                     </tr>
                   ))}
-
                 </tbody>
 
               </table>
-
             </div>
           )}
-
         </div>
       </div>
 
@@ -769,18 +1016,14 @@ function AdminDashboard() {
       ================================================= */}
 
       <div className="card shadow-sm">
-
         <div className="card-body">
 
-          <h3 className="mb-4">
-            Manage Orders
-          </h3>
+          <h3 className="mb-4">Manage Orders</h3>
 
           {orders.length === 0 ? (
             <p>No orders found.</p>
           ) : (
             <div className="table-responsive">
-
               <table className="table table-bordered table-hover">
 
                 <thead>
@@ -794,32 +1037,22 @@ function AdminDashboard() {
                 </thead>
 
                 <tbody>
-
                   {orders.map((order) => (
                     <tr key={order._id}>
 
-                      <td>
-                        {order._id}
-                      </td>
+                      <td>{order._id}</td>
 
                       <td>
                         {order.user?.name}
                         <br />
-                        <small>
-                          {order.user?.email}
-                        </small>
+                        <small>{order.user?.email}</small>
                       </td>
 
-                      <td>
-                        ৳{order.totalAmount}
-                      </td>
+                      <td>৳{order.totalAmount}</td>
+
+                      <td>{order.status}</td>
 
                       <td>
-                        {order.status}
-                      </td>
-
-                      <td>
-
                         <select
                           className="form-select"
                           value={order.status}
@@ -830,41 +1063,22 @@ function AdminDashboard() {
                             )
                           }
                         >
-                          <option value="Pending">
-                            Pending
-                          </option>
-
-                          <option value="Processing">
-                            Processing
-                          </option>
-
-                          <option value="Shipped">
-                            Shipped
-                          </option>
-
-                          <option value="Delivered">
-                            Delivered
-                          </option>
-
-                          <option value="Cancelled">
-                            Cancelled
-                          </option>
+                          <option value="Pending">Pending</option>
+                          <option value="Processing">Processing</option>
+                          <option value="Shipped">Shipped</option>
+                          <option value="Delivered">Delivered</option>
+                          <option value="Cancelled">Cancelled</option>
                         </select>
-
                       </td>
 
                     </tr>
                   ))}
-
                 </tbody>
 
               </table>
-
             </div>
           )}
-
         </div>
-
       </div>
 
     </div>
