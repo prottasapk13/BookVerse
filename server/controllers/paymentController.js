@@ -151,11 +151,17 @@ const completePaidOrder = async (orderId) => {
         }
       }
 
-      // Payment and delivery status are separate.
-      order.paymentStatus = "Paid";
-      order.status = "Processing";
+// Payment and delivery status are separate.
+order.paymentStatus = "Paid";
+order.status = "Processing";
 
-      await order.save({ session });
+// Update each book's individual delivery status.
+for (const item of order.items) {
+  item.status = "Processing";
+}
+
+await order.save({ session });
+
 
       completedOrder = order;
     });
@@ -256,11 +262,12 @@ const initiatePayment = async (req, res) => {
       const price = Number(book.price);
 
       orderItems.push({
-        book: book._id,
-        title: book.title,
-        price,
-        quantity,
-      });
+      book: book._id,
+      vendorId: book.vendorId || null,
+      title: book.title,
+       price,
+      quantity,
+   });
 
       subtotal += price * quantity;
     }

@@ -1,4 +1,6 @@
+
 const jwt = require("jsonwebtoken");
+const Vendor = require("../models/Vendor");
 
 const protect = (req, res, next) => {
   try {
@@ -12,10 +14,7 @@ const protect = (req, res, next) => {
 
     const token = authHeader.split(" ")[1];
 
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET
-    );
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
     req.user = decoded;
 
@@ -37,7 +36,33 @@ const adminOnly = (req, res, next) => {
   }
 };
 
+// Only approved vendors can access vendor features
+const vendorOnly = async (req, res, next) => {
+  try {
+    const vendor = await Vendor.findOne({
+      user: req.user.id,
+      status: "approved",
+    });
+
+    if (!vendor) {
+      return res.status(403).json({
+        message: "Approved vendor access required",
+      });
+    }
+
+    req.vendor = vendor;
+    next();
+  } catch (error) {
+    console.error("VENDOR AUTH ERROR:", error);
+
+    return res.status(500).json({
+      message: "Failed to verify vendor access",
+    });
+  }
+};
+
 module.exports = {
   protect,
   adminOnly,
+  vendorOnly,
 };

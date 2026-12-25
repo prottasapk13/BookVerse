@@ -8,6 +8,8 @@ function AdminDashboard() {
   const [orders, setOrders] = useState([]);
   const [users, setUsers] = useState([]);
   const [coupons, setCoupons] = useState([]);
+  const [vendorApplications, setVendorApplications] = useState([]);
+  const [rejectionReasons, setRejectionReasons] = useState({});
 
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
@@ -136,6 +138,108 @@ function AdminDashboard() {
   };
 
   // =====================================================
+// FETCH VENDOR APPLICATIONS
+// =====================================================
+
+const fetchVendorApplications = async () => {
+  try {
+    const response = await fetch(`${API}/vendors/applications`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    const data = await response.json();
+
+    if (response.ok) {
+      setVendorApplications(data);
+    } else {
+      setMessage(data.message || "Failed to load vendor applications");
+    }
+  } catch (error) {
+    console.error("FETCH VENDOR APPLICATIONS ERROR:", error);
+    setMessage("Unable to load vendor applications");
+  }
+};
+
+  // =====================================================
+// APPROVE VENDOR APPLICATION
+// =====================================================
+
+const handleApproveVendor = async (id) => {
+  const confirmed = window.confirm(
+    "Are you sure you want to approve this vendor?"
+  );
+
+  if (!confirmed) return;
+
+  try {
+    const response = await fetch(`${API}/vendors/${id}/approve`, {
+      method: "PUT",
+      headers: authHeaders,
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      setMessage(data.message || "Failed to approve vendor");
+      return;
+    }
+
+    setMessage("Vendor approved successfully!");
+    await Promise.all([fetchVendorApplications(), fetchUsers()]);
+  } catch (error) {
+    console.error("APPROVE VENDOR ERROR:", error);
+    setMessage("Unable to connect to server");
+  }
+};
+
+// =====================================================
+// REJECT VENDOR APPLICATION
+// =====================================================
+
+const handleRejectVendor = async (id) => {
+  const rejectionReason = rejectionReasons[id]?.trim();
+
+  if (!rejectionReason) {
+    setMessage("Please enter a rejection reason.");
+    return;
+  }
+
+  const confirmed = window.confirm(
+    "Are you sure you want to reject this application?"
+  );
+
+  if (!confirmed) return;
+
+  try {
+    const response = await fetch(`${API}/vendors/${id}/reject`, {
+      method: "PUT",
+      headers: authHeaders,
+      body: JSON.stringify({ rejectionReason }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      setMessage(data.message || "Failed to reject vendor");
+      return;
+    }
+
+    setMessage("Vendor application rejected.");
+    setRejectionReasons((prev) => ({
+      ...prev,
+      [id]: "",
+    }));
+
+    await fetchVendorApplications();
+  } catch (error) {
+    console.error("REJECT VENDOR ERROR:", error);
+    setMessage("Unable to connect to server");
+  }
+  };
+
+  // =====================================================
   // LOAD DATA
   // =====================================================
 
@@ -143,12 +247,13 @@ function AdminDashboard() {
     const loadData = async () => {
       setLoading(true);
 
-      await Promise.all([
-        fetchBooks(),
-        fetchOrders(),
-        fetchUsers(),
-        fetchCoupons(),
-      ]);
+  await Promise.all([
+  fetchBooks(),
+  fetchOrders(),
+  fetchUsers(),
+  fetchCoupons(),
+  fetchVendorApplications(),
+  ]);
 
       setLoading(false);
     };
@@ -916,6 +1021,124 @@ function AdminDashboard() {
 
         </div>
       </div>
+
+
+      {/* =================================================
+          VENDOR APPLICATIONS
+      ================================================= */}
+
+      <div className="card shadow-sm mb-5">
+        <div className="card-body">
+          <h3 className="mb-4">Vendor Applications</h3>
+
+          {vendorApplications.length === 0 ? (
+            <p>No vendor applications found.</p>
+          ) : (
+            <div className="table-responsive">
+              <table className="table table-bordered table-hover align-middle">
+                <thead>
+                  <tr>
+                    <th>Applicant</th>
+                    <th>Shop Details</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {vendorApplications.map((application) => (
+                    <tr key={application._id}>
+                      <td>
+                        <strong>
+                          {application.user?.name || "Unknown"}
+                        </strong>
+                        <br />
+                        <small>
+                          {application.user?.email || "No email"}
+                        </small>
+                      </td>
+
+                      <td>
+                        <strong>{application.shopName}</strong>
+                        <br />
+                        Phone: {application.phone}
+                        <br />
+                        Address: {application.address}
+                        <br />
+                        <small>{application.description}</small>
+                      </td>
+
+                      <td>
+                        <span
+                          className={`badge ${
+                            application.status === "approved"
+                              ? "bg-success"
+                              : application.status === "rejected"
+                              ? "bg-danger"
+                              : "bg-warning text-dark"
+                          }`}
+                        >
+                          {application.status}
+                        </span>
+
+                        {application.rejectionReason && (
+                          <p className="small text-danger mt-2 mb-0">
+                            Reason: {application.rejectionReason}
+                          </p>
+                        )}
+                      </td>
+
+                      <td>
+                        {application.status === "pending" ? (
+                          <>
+                            <button
+                              className="btn btn-success btn-sm mb-2"
+                              onClick={() =>
+                                handleApproveVendor(application._id)
+                              }
+                            >
+                              Approve
+                            </button>
+
+                            <textarea
+                              className="form-control form-control-sm mb-2"
+                              rows="2"
+                              placeholder="Enter rejection reason"
+                              value={
+                                rejectionReasons[application._id] || ""
+                              }
+                              onChange={(e) =>
+                                setRejectionReasons((prev) => ({
+                                  ...prev,
+                                  [application._id]: e.target.value,
+                                }))
+                              }
+                            />
+
+                            <button
+                              className="btn btn-danger btn-sm"
+                              onClick={() =>
+                                handleRejectVendor(application._id)
+                              }
+                            >
+                              Reject
+                            </button>
+                          </>
+                        ) : (
+                          <span className="text-muted">
+                            No action available
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+
 
       {/* =================================================
           MANAGE USERS

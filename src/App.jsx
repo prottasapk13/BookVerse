@@ -15,6 +15,8 @@ import Orders from "./pages/Orders";
 import Profile from "./pages/Profile";
 import AdminDashboard from "./pages/AdminDashboard";
 import Wishlist from "./pages/Wishlist";
+import BecomeVendor from "./pages/BecomeVendor";
+import VendorDashboard from "./pages/VendorDashboard";
 
 function PaymentSuccess() {
   const [searchParams] = useSearchParams();
@@ -76,7 +78,9 @@ function App() {
 
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-	 <Route path="/wishlist" element={<Wishlist />} />
+	      <Route path="/wishlist" element={<Wishlist />} />
+        <Route path="/become-vendor" element={<BecomeVendor />} />
+        <Route path="/vendor/dashboard" element={<VendorDashboard />} />
 
         {/* Password Recovery */}
         <Route

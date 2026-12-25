@@ -19,6 +19,13 @@ const orderSchema = new mongoose.Schema(
           required: true,
         },
 
+        // Vendor who owns this book
+        vendorId: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "Vendor",
+          default: null,
+        },
+
         title: {
           type: String,
           required: true,
@@ -34,14 +41,27 @@ const orderSchema = new mongoose.Schema(
           required: true,
           min: 1,
         },
+
+        // Individual book delivery status
+        status: {
+          type: String,
+          enum: [
+            "Pending",
+            "Processing",
+            "Shipped",
+            "Delivered",
+            "Cancelled",
+          ],
+          default: "Pending",
+        },
       },
     ],
 
     // Total amount before discount
     subtotal: {
-    type: Number,
-    min: 0,
-   },
+      type: Number,
+      min: 0,
+    },
 
     // Applied coupon code
     couponCode: {
@@ -65,7 +85,7 @@ const orderSchema = new mongoose.Schema(
       min: 0,
     },
 
-    // Order delivery status
+    // Overall order delivery status (admin-managed)
     status: {
       type: String,
       enum: [

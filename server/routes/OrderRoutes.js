@@ -3,7 +3,11 @@ const mongoose = require("mongoose");
 
 const Order = require("../models/Order");
 const Book = require("../models/Book");
-const { protect, adminOnly } = require("../middleware/authMiddleware");
+const {
+  protect,
+  adminOnly,
+  vendorOnly,
+} = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
@@ -80,11 +84,12 @@ router.post("/", protect, async (req, res) => {
 
       // Add item to order
       orderItems.push({
-        book: book._id,
-        title: book.title,
-        price: book.price,
-        quantity,
-      });
+      book: book._id,
+       vendorId: book.vendorId || null,
+      title: book.title,
+      price: book.price,
+      quantity,
+    });
 
       totalAmount += book.price * quantity;
 
@@ -149,6 +154,180 @@ router.get("/my-orders", protect, async (req, res) => {
   }
 });
 
+// ===============================
+// GET MY VENDOR ORDERS
+// GET /api/orders/vendor/my-orders
+// ===============================
+
+router.get("/vendor/my-orders", protect, vendorOnly, async (req, res) => {
+  try {
+    const orders = await Order.find({
+      "items.vendorId": req.vendor._id,
+      paymentStatus: "Paid",
+    })
+      .populate("user", "name email")
+      .sort({ createdAt: -1 });
+
+    // Return only this vendor's items from each order.
+    const vendorOrders = orders.map((order) => {
+      const vendorItems = order.items.filter(
+        (item) =>
+          item.vendorId &&
+          item.vendorId.toString() === req.vendor._id.toString()
+      );
+
+      return {
+        _id: order._id,
+        customer: order.user,
+        items: vendorItems,
+        deliveryAddress: order.deliveryAddress,
+        paymentStatus: order.paymentStatus,
+        createdAt: order.createdAt,
+      };
+    });
+
+    res.status(200).json(vendorOrders);
+  } catch (error) {
+    console.error("VENDOR ORDERS ERROR:", error);
+
+    res.status(500).json({
+      message: "Failed to fetch vendor orders",
+    });
+  }
+});
+
+// ===============================
+// UPDATE VENDOR ITEM STATUS
+// PUT /api/orders/vendor/:orderId/items/:itemId
+// ===============================
+
+router.put(
+  "/vendor/:orderId/items/:itemId",
+  protect,
+  vendorOnly,
+  async (req, res) => {
+    try {
+      const { status } = req.body;
+
+      const allowedStatuses = [
+        "Processing",
+        "Shipped",
+        "Delivered",
+      ];
+
+      if (!allowedStatuses.includes(status)) {
+        return res.status(400).json({
+          message: "Invalid item status",
+        });
+      }
+
+      const order = await Order.findOne({
+        _id: req.params.orderId,
+        paymentStatus: "Paid",
+        "items.vendorId": req.vendor._id,
+      });
+
+      if (!order) {
+        return res.status(404).json({
+          message: "Vendor order not found",
+        });
+      }
+
+      const item = order.items.id(req.params.itemId);
+
+      if (
+        !item ||
+        !item.vendorId ||
+        item.vendorId.toString() !== req.vendor._id.toString()
+      ) {
+        return res.status(404).json({
+          message: "Your product was not found in this order",
+        });
+      }
+
+      const statusOrder = [
+        "Pending",
+        "Processing",
+        "Shipped",
+        "Delivered",
+      ];
+
+      const currentIndex = statusOrder.indexOf(item.status);
+      const nextIndex = statusOrder.indexOf(status);
+
+      if (currentIndex === -1 || nextIndex !== currentIndex + 1) {
+        return res.status(400).json({
+          message: "Invalid status transition",
+        });
+      }
+
+      item.status = status;
+
+      await order.save();
+
+      res.status(200).json({
+        message: "Item status updated successfully",
+        item,
+      });
+    } catch (error) {
+      console.error("VENDOR ITEM STATUS ERROR:", error);
+
+      res.status(500).json({
+        message: "Failed to update item status",
+      });
+    }
+  }
+);
+
+// ===============================
+// GET VENDOR SALES SUMMARY
+// GET /api/orders/vendor/summary
+// ===============================
+
+router.get("/vendor/summary", protect, vendorOnly, async (req, res) => {
+  try {
+    const COMMISSION_RATE = 0.10;
+
+    const orders = await Order.find({
+      "items.vendorId": req.vendor._id,
+      paymentStatus: "Paid",
+    });
+
+    let totalBooksSold = 0;
+    let grossSales = 0;
+
+    for (const order of orders) {
+      for (const item of order.items) {
+        if (
+          item.vendorId &&
+          item.vendorId.toString() === req.vendor._id.toString() &&
+          item.status !== "Cancelled"
+        ) {
+          totalBooksSold += item.quantity;
+          grossSales += item.price * item.quantity;
+        }
+      }
+    }
+
+    const platformCommission = grossSales * COMMISSION_RATE;
+    const vendorEarnings = grossSales - platformCommission;
+
+    res.status(200).json({
+      totalBooksSold,
+      grossSales: Number(grossSales.toFixed(2)),
+      commissionRate: COMMISSION_RATE * 100,
+      platformCommission: Number(platformCommission.toFixed(2)),
+      vendorEarnings: Number(vendorEarnings.toFixed(2)),
+      currency: "BDT",
+    });
+  } catch (error) {
+    console.error("VENDOR SUMMARY ERROR:", error);
+
+    res.status(500).json({
+      message: "Failed to calculate vendor earnings",
+    });
+  }
+});
 // ===============================
 // GET ALL ORDERS - ADMIN
 // GET /api/orders

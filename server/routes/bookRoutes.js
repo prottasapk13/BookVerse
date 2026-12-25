@@ -1,12 +1,25 @@
+
 const express = require("express");
 const Book = require("../models/Book");
-const { protect, adminOnly } = require("../middleware/authMiddleware");
+const {
+  protect,
+  adminOnly,
+  vendorOnly,
+} = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
+// Admins or approved vendors can manage books
+const bookManagerOnly = async (req, res, next) => {
+  if (req.user.role === "admin") {
+    return next();
+  }
+
+  return vendorOnly(req, res, next);
+};
+
 // =====================================================
 // GET ALL BOOKS
-// GET /api/books
 // Public
 // =====================================================
 
@@ -17,7 +30,6 @@ router.get("/", async (req, res) => {
     res.status(200).json(books);
   } catch (error) {
     console.error("GET BOOKS ERROR:", error);
-
     res.status(500).json({
       message: "Failed to fetch books",
       error: error.message,
@@ -27,7 +39,6 @@ router.get("/", async (req, res) => {
 
 // =====================================================
 // GET ONE BOOK
-// GET /api/books/:id
 // Public
 // =====================================================
 
@@ -44,7 +55,6 @@ router.get("/:id", async (req, res) => {
     res.status(200).json(book);
   } catch (error) {
     console.error("GET BOOK ERROR:", error);
-
     res.status(500).json({
       message: "Failed to fetch book",
       error: error.message,
@@ -54,11 +64,10 @@ router.get("/:id", async (req, res) => {
 
 // =====================================================
 // ADD BOOK
-// POST /api/books
-// ADMIN ONLY
+// Admin and approved vendors
 // =====================================================
 
-router.post("/", protect, adminOnly, async (req, res) => {
+router.post("/", protect, bookManagerOnly, async (req, res) => {
   try {
     const {
       title,
@@ -71,11 +80,10 @@ router.post("/", protect, adminOnly, async (req, res) => {
     } = req.body;
 
     if (
-      !title ||
-      !author ||
-      !description ||
+      !title?.trim() ||
+      !author?.trim() ||
       price === undefined ||
-      !category
+      !category?.trim()
     ) {
       return res.status(400).json({
         message: "Please provide all required book information",
@@ -90,6 +98,8 @@ router.post("/", protect, adminOnly, async (req, res) => {
       category,
       image,
       stock,
+      vendorId:
+        req.user.role === "admin" ? null : req.vendor._id,
     });
 
     res.status(201).json({
@@ -98,7 +108,6 @@ router.post("/", protect, adminOnly, async (req, res) => {
     });
   } catch (error) {
     console.error("ADD BOOK ERROR:", error);
-
     res.status(500).json({
       message: "Failed to add book",
       error: error.message,
@@ -108,12 +117,31 @@ router.post("/", protect, adminOnly, async (req, res) => {
 
 // =====================================================
 // UPDATE BOOK
-// PUT /api/books/:id
-// ADMIN ONLY
+// Admin: any book
+// Vendor: own books only
 // =====================================================
 
-router.put("/:id", protect, adminOnly, async (req, res) => {
+router.put("/:id", protect, bookManagerOnly, async (req, res) => {
   try {
+    const book = await Book.findById(req.params.id);
+
+    if (!book) {
+      return res.status(404).json({
+        message: "Book not found",
+      });
+    }
+
+    // Vendors can update only their own books
+    if (
+      req.user.role !== "admin" &&
+      (!book.vendorId ||
+        book.vendorId.toString() !== req.vendor._id.toString())
+    ) {
+      return res.status(403).json({
+        message: "You can only update your own books",
+      });
+    }
+
     const {
       title,
       author,
@@ -125,39 +153,25 @@ router.put("/:id", protect, adminOnly, async (req, res) => {
     } = req.body;
 
     if (
-      !title ||
-      !author ||
-      !description ||
+      !title?.trim() ||
+      !author?.trim() ||
       price === undefined ||
-      !category
+      !category?.trim()
     ) {
       return res.status(400).json({
         message: "Please provide all required book information",
       });
     }
 
-    const book = await Book.findByIdAndUpdate(
-      req.params.id,
-      {
-        title,
-        author,
-        description,
-        price,
-        category,
-        image,
-        stock,
-      },
-      {
-        new: true,
-        runValidators: true,
-      }
-    );
+    book.title = title;
+    book.author = author;
+    book.description = description || "";
+    book.price = price;
+    book.category = category;
+    book.image = image || "";
+    book.stock = stock;
 
-    if (!book) {
-      return res.status(404).json({
-        message: "Book not found",
-      });
-    }
+    await book.save();
 
     res.status(200).json({
       message: "Book updated successfully",
@@ -165,7 +179,6 @@ router.put("/:id", protect, adminOnly, async (req, res) => {
     });
   } catch (error) {
     console.error("UPDATE BOOK ERROR:", error);
-
     res.status(500).json({
       message: "Failed to update book",
       error: error.message,
@@ -175,13 +188,13 @@ router.put("/:id", protect, adminOnly, async (req, res) => {
 
 // =====================================================
 // DELETE BOOK
-// DELETE /api/books/:id
-// ADMIN ONLY
+// Admin: any book
+// Vendor: own books only
 // =====================================================
 
-router.delete("/:id", protect, adminOnly, async (req, res) => {
+router.delete("/:id", protect, bookManagerOnly, async (req, res) => {
   try {
-    const book = await Book.findByIdAndDelete(req.params.id);
+    const book = await Book.findById(req.params.id);
 
     if (!book) {
       return res.status(404).json({
@@ -189,12 +202,23 @@ router.delete("/:id", protect, adminOnly, async (req, res) => {
       });
     }
 
+    if (
+      req.user.role !== "admin" &&
+      (!book.vendorId ||
+        book.vendorId.toString() !== req.vendor._id.toString())
+    ) {
+      return res.status(403).json({
+        message: "You can only delete your own books",
+      });
+    }
+
+    await book.deleteOne();
+
     res.status(200).json({
       message: "Book deleted successfully",
     });
   } catch (error) {
     console.error("DELETE BOOK ERROR:", error);
-
     res.status(500).json({
       message: "Failed to delete book",
       error: error.message,

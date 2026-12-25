@@ -1,3 +1,4 @@
+
 const mongoose = require("mongoose");
 
 const bookSchema = new mongoose.Schema(
@@ -40,6 +41,13 @@ const bookSchema = new mongoose.Schema(
       type: Number,
       default: 0,
       min: 0,
+    },
+
+    // Vendor who owns this book (null for existing/admin books)
+    vendorId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Vendor",
+      default: null,
     },
   },
   {
