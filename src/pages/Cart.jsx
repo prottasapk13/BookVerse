@@ -428,7 +428,7 @@ function Cart() {
                 >
                   {placingOrder
                     ? "Connecting to Payment..."
-                    : "Pay with aamarPay"}
+                    : "Pay with SSLCommerz"}
                 </button>
               </form>
 

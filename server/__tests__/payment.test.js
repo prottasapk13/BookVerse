@@ -4,6 +4,17 @@ const mongoose = require("mongoose");
 const jwt = require("jsonwebtoken");
 const { MongoMemoryReplSet } = require("mongodb-memory-server");
 
+// Mock SSLCommerz before loading the application.
+const mockInit = jest.fn();
+const mockValidate = jest.fn();
+
+jest.mock("sslcommerz-lts", () =>
+  jest.fn().mockImplementation(() => ({
+    init: mockInit,
+    validate: mockValidate,
+  }))
+);
+
 const app = require("../app");
 const User = require("../models/User");
 const Book = require("../models/Book");
@@ -16,8 +27,6 @@ let mongoServer;
 let user;
 let book;
 let token;
-
-const originalFetch = global.fetch;
 
 const createBook = async (overrides = {}) => {
   return Book.create({
@@ -54,8 +63,12 @@ const initiatePayment = (body) => {
 
 beforeAll(async () => {
   process.env.JWT_SECRET = "test-secret";
-  process.env.AAMARPAY_STORE_ID = "test-store";
-  process.env.AAMARPAY_SIGNATURE_KEY = "test-signature";
+
+  // Test-only SSLCommerz credentials.
+  process.env.SSLCOMMERZ_STORE_ID = "test-store";
+  process.env.SSLCOMMERZ_STORE_PASSWORD = "test-password";
+  process.env.SSLCOMMERZ_IS_LIVE = "false";
+
   process.env.BACKEND_URL = "http://localhost:5000";
   process.env.FRONTEND_URL = "http://localhost:5173";
 
@@ -89,11 +102,18 @@ beforeEach(async () => {
     Book.deleteMany({}),
     Coupon.deleteMany({}),
   ]);
+
+  // Default successful SSLCommerz session response.
+  mockInit.mockReset();
+  mockInit.mockResolvedValue({
+    status: "SUCCESS",
+    GatewayPageURL: "https://sandbox.sslcommerz.com/gwprocess/test",
+  });
+
+  mockValidate.mockReset();
 });
 
 afterAll(async () => {
-  global.fetch = originalFetch;
-
   await mongoose.disconnect();
 
   if (mongoServer) {
@@ -146,14 +166,6 @@ describe("Payment API", () => {
   test("should create a payment session with the correct amount", async () => {
     book = await createBook();
 
-    global.fetch = jest.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({
-        result: "true",
-        payment_url: "https://sandbox.aamarpay.com/payment/test",
-      }),
-    });
-
     const response = await initiatePayment({
       items: [{ book: book._id, quantity: 2 }],
       phone: "01712345678",
@@ -166,7 +178,7 @@ describe("Payment API", () => {
     expect(response.body.subtotal).toBe(800);
     expect(response.body.discountAmount).toBe(0);
     expect(response.body.totalAmount).toBe(800);
-    expect(response.body.paymentUrl).toContain("aamarpay");
+    expect(response.body.paymentUrl).toContain("sslcommerz.com");
 
     const order = await Order.findById(response.body.orderId);
 
@@ -174,19 +186,19 @@ describe("Payment API", () => {
     expect(order.paymentStatus).toBe("Unpaid");
     expect(order.totalAmount).toBe(800);
     expect(order.transactionId).toBe(`BV${order._id}`);
+
+    expect(mockInit).toHaveBeenCalledTimes(1);
+
+    const paymentData = mockInit.mock.calls[0][0];
+
+    expect(paymentData.total_amount).toBe(800);
+    expect(paymentData.currency).toBe("BDT");
+    expect(paymentData.tran_id).toBe(order.transactionId);
   });
 
   test("should calculate coupon discount using database prices", async () => {
     book = await createBook({ price: 500 });
     await createCoupon();
-
-    global.fetch = jest.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({
-        result: "true",
-        payment_url: "https://sandbox.aamarpay.com/payment/test",
-      }),
-    });
 
     const response = await initiatePayment({
       items: [{ book: book._id, quantity: 2 }],
@@ -224,15 +236,12 @@ describe("Payment API", () => {
     expect(response.body.message).toBe("Coupon has expired.");
   });
 
-  test("should mark order failed when aamarPay session creation fails", async () => {
+  test("should mark an order failed when SSLCommerz session creation fails", async () => {
     book = await createBook();
 
-    global.fetch = jest.fn().mockResolvedValue({
-      ok: false,
-      json: async () => ({
-        result: "false",
-        message: "Payment service unavailable",
-      }),
+    mockInit.mockResolvedValueOnce({
+      status: "FAILED",
+      failedreason: "Test payment session failure",
     });
 
     const response = await initiatePayment({
@@ -255,14 +264,6 @@ describe("Payment API", () => {
     book = await createBook({ stock: 10 });
     await createCoupon();
 
-    global.fetch = jest.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({
-        result: "true",
-        payment_url: "https://sandbox.aamarpay.com/payment/test",
-      }),
-    });
-
     const initiation = await initiatePayment({
       items: [{ book: book._id, quantity: 1 }],
       phone: "01712345678",
@@ -277,22 +278,23 @@ describe("Payment API", () => {
 
     const order = await Order.findById(initiation.body.orderId);
 
-    global.fetch = jest.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({
-        status_code: "2",
-        pay_status: "Successful",
-        mer_txnid: order.transactionId,
-        amount_bdt: "360.00",
-        currency: "BDT",
-        store_id: process.env.AAMARPAY_STORE_ID,
-      }),
-    });
+    // Mock successful SSLCommerz transaction validation.
+    mockValidate.mockResolvedValue({
+  status: "VALID",
+  val_id: "TEST-VALIDATION-ID",
+  tran_id: order.transactionId,
+  amount: "360.00",
+  currency: "BDT",
+  risk_level: "0",
+});
 
     const callback = () =>
       request(app)
         .post("/api/payment/ipn")
-        .send({ mer_txnid: order.transactionId });
+        .send({
+          tran_id: order.transactionId,
+          val_id: "TEST-VALIDATION-ID",
+        });
 
     const firstCallback = await callback();
 
@@ -307,7 +309,10 @@ describe("Payment API", () => {
     const updatedCoupon = await Coupon.findOne({ code: "BOOK10" });
 
     expect(updatedOrder.paymentStatus).toBe("Paid");
+    expect(updatedOrder.status).toBe("Processing");
     expect(updatedBook.stock).toBe(9);
     expect(updatedCoupon.usedCount).toBe(1);
+
+    expect(mockValidate).toHaveBeenCalledTimes(2);
   });
 });

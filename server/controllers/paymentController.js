@@ -3,13 +3,9 @@ const mongoose = require("mongoose");
 const Order = require("../models/Order");
 const Book = require("../models/Book");
 const Coupon = require("../models/Coupon");
+const SSLCommerzPayment = require("sslcommerz-lts");
 
-const AAMARPAY_BASE_URL =
-  process.env.AAMARPAY_BASE_URL || "https://sandbox.aamarpay.com";
-
-const AAMARPAY_PAYMENT_URL = `${AAMARPAY_BASE_URL}/jsonpost.php`;
-const AAMARPAY_VERIFY_URL = `${AAMARPAY_BASE_URL}/api/v1/trxcheck/request.php`;
-
+// Calculate coupon discount.
 const calculateDiscount = (coupon, amount) => {
   let discount =
     coupon.discountType === "percentage"
@@ -20,60 +16,75 @@ const calculateDiscount = (coupon, amount) => {
     discount = Math.min(discount, coupon.maxDiscount);
   }
 
-  discount = Math.min(discount, amount);
-
-  return Math.round(discount * 100) / 100;
+  return Math.round(Math.min(discount, amount) * 100) / 100;
 };
 
-// Verify payment directly with aamarPay.
-const validateTransaction = async (transactionId, order) => {
-  const params = new URLSearchParams({
-    request_id: transactionId,
-    store_id: process.env.AAMARPAY_STORE_ID,
-    signature_key: process.env.AAMARPAY_SIGNATURE_KEY,
-    type: "json",
-  });
+// Create SSLCommerz instance.
+const getSSLCommerz = () => {
+  const storeId = process.env.SSLCOMMERZ_STORE_ID;
+  const storePassword = process.env.SSLCOMMERZ_STORE_PASSWORD;
 
-  const response = await fetch(`${AAMARPAY_VERIFY_URL}?${params}`);
-
-  if (!response.ok) {
-    throw new Error("Could not contact aamarPay verification service.");
+  if (!storeId || !storePassword) {
+    throw new Error("SSLCommerz credentials are missing.");
   }
 
-  const result = await response.json();
+  const isLive =
+    String(process.env.SSLCOMMERZ_IS_LIVE).toLowerCase() === "true";
 
-  const validStatus =
-    String(result.status_code) === "2" &&
-    String(result.pay_status).toLowerCase() === "successful";
+  return new SSLCommerzPayment(storeId, storePassword, isLive);
+};
 
-  const matchingTransaction = result.mer_txnid === order.transactionId;
+// Verify transaction directly with SSLCommerz.
+const validateTransaction = async (valId, order) => {
+  if (!valId) {
+    throw new Error("Missing SSLCommerz validation ID.");
+  }
 
-  const paidAmount = Number(result.amount_bdt || result.amount);
+  const sslcz = getSSLCommerz();
+  const result = await sslcz.validate({ val_id: valId });
+
+  if (!result) {
+    throw new Error("Empty SSLCommerz validation response.");
+  }
+
+  const validStatus = ["VALID", "VALIDATED"].includes(
+    String(result.status).toUpperCase()
+  );
+
+  const matchingTransaction =
+    String(result.tran_id) === String(order.transactionId);
+    const matchingValidationId =
+  String(result.val_id) === String(valId);
+
+  const paidAmount = Number(result.amount);
 
   const matchingAmount =
     Number.isFinite(paidAmount) &&
+    Number.isFinite(Number(order.totalAmount)) &&
     paidAmount.toFixed(2) === Number(order.totalAmount).toFixed(2);
 
   const matchingCurrency =
-    (result.currency || result.currency_merchant) === "BDT";
+    String(result.currency).toUpperCase() === "BDT";
 
-  const matchingStore =
-    result.store_id === process.env.AAMARPAY_STORE_ID;
+  // Only risk level 0 is accepted automatically.
+  const safeTransaction = String(result.risk_level) === "0";
 
   if (
-    !validStatus ||
-    !matchingTransaction ||
-    !matchingAmount ||
-    !matchingCurrency ||
-    !matchingStore
-  ) {
-    throw new Error("Payment verification failed.");
+  !validStatus ||
+  !matchingTransaction ||
+  !matchingValidationId ||
+  !matchingAmount ||
+  !matchingCurrency ||
+  !safeTransaction
+)
+ {
+    throw new Error("SSLCommerz payment verification failed.");
   }
 
   return result;
 };
 
-// Mark order as paid and update stock/coupon only once.
+// Complete paid order exactly once.
 const completePaidOrder = async (orderId) => {
   const session = await mongoose.startSession();
 
@@ -87,6 +98,7 @@ const completePaidOrder = async (orderId) => {
         throw new Error("Order not found.");
       }
 
+      // Prevent duplicate stock and coupon updates.
       if (order.paymentStatus === "Paid") {
         completedOrder = order;
         return;
@@ -96,7 +108,7 @@ const completePaidOrder = async (orderId) => {
         throw new Error("This order is not awaiting payment.");
       }
 
-      // Reduce book stock.
+      // Reduce book stock after verified payment.
       for (const item of order.items) {
         const stockUpdate = await Book.updateOne(
           {
@@ -114,7 +126,7 @@ const completePaidOrder = async (orderId) => {
         }
       }
 
-      // Increase coupon usage after successful payment.
+      // Increase coupon usage only once.
       if (order.couponCode) {
         const couponUpdate = await Coupon.updateOne(
           {
@@ -139,8 +151,9 @@ const completePaidOrder = async (orderId) => {
         }
       }
 
+      // Payment and delivery status are separate.
       order.paymentStatus = "Paid";
-      order.status = "Pending";
+      order.status = "Processing";
 
       await order.save({ session });
 
@@ -153,7 +166,7 @@ const completePaidOrder = async (orderId) => {
   }
 };
 
-// Initiate aamarPay payment.
+// Initiate SSLCommerz payment.
 const initiatePayment = async (req, res) => {
   let order;
 
@@ -168,27 +181,30 @@ const initiatePayment = async (req, res) => {
     } = req.body;
 
     if (!Array.isArray(items) || items.length === 0) {
-      return res.status(400).json({ message: "Your cart is empty." });
+      return res.status(400).json({
+        message: "Your cart is empty.",
+      });
     }
 
-    if (!phone || !/^[0-9]{11}$/.test(phone.trim())) {
+    if (
+      typeof phone !== "string" ||
+      !/^[0-9]{11}$/.test(phone.trim())
+    ) {
       return res.status(400).json({
         message: "Please provide a valid 11-digit phone number.",
       });
     }
 
-    if (!address?.trim() || !city?.trim() || !postcode?.trim()) {
+    if (
+      typeof address !== "string" ||
+      typeof city !== "string" ||
+      typeof postcode !== "string" ||
+      !address.trim() ||
+      !city.trim() ||
+      !postcode.trim()
+    ) {
       return res.status(400).json({
         message: "Please provide your complete delivery address.",
-      });
-    }
-
-    if (
-      !process.env.AAMARPAY_STORE_ID ||
-      !process.env.AAMARPAY_SIGNATURE_KEY
-    ) {
-      return res.status(500).json({
-        message: "aamarPay credentials are missing.",
       });
     }
 
@@ -201,19 +217,26 @@ const initiatePayment = async (req, res) => {
       });
     }
 
+    // Check SSLCommerz credentials before creating an order.
+    const sslcz = getSSLCommerz();
+
     let subtotal = 0;
     const orderItems = [];
 
     // Calculate prices using database values.
     for (const item of items) {
       if (!mongoose.Types.ObjectId.isValid(item.book)) {
-        return res.status(400).json({ message: "Invalid book ID." });
+        return res.status(400).json({
+          message: "Invalid book ID.",
+        });
       }
 
       const quantity = Number(item.quantity);
 
       if (!Number.isInteger(quantity) || quantity < 1) {
-        return res.status(400).json({ message: "Invalid book quantity." });
+        return res.status(400).json({
+          message: "Invalid book quantity.",
+        });
       }
 
       const book = await Book.findById(item.book);
@@ -248,7 +271,10 @@ const initiatePayment = async (req, res) => {
     let appliedCouponCode = null;
 
     // Validate coupon using server-calculated subtotal.
-    if (couponCode && couponCode.trim()) {
+    if (
+      typeof couponCode === "string" &&
+      couponCode.trim()
+    ) {
       const normalizedCode = couponCode.trim().toUpperCase();
 
       const coupon = await Coupon.findOne({
@@ -319,56 +345,52 @@ const initiatePayment = async (req, res) => {
     order.transactionId = transactionId;
     await order.save();
 
-    // Prepare aamarPay JSON request.
     const paymentData = {
-      store_id: process.env.AAMARPAY_STORE_ID,
-      signature_key: process.env.AAMARPAY_SIGNATURE_KEY,
-      tran_id: transactionId,
-      amount: totalAmount.toFixed(2),
+      total_amount: totalAmount,
       currency: "BDT",
-      desc: "BookVerse Book Order",
+      tran_id: transactionId,
+
+      success_url: `${backendUrl}/api/payment/success`,
+      fail_url: `${backendUrl}/api/payment/fail`,
+      cancel_url: `${backendUrl}/api/payment/cancel`,
+      ipn_url: `${backendUrl}/api/payment/ipn`,
+
+      shipping_method: "Courier",
+      product_name: "BookVerse Book Order",
+      product_category: "Books",
+      product_profile: "general",
+
       cus_name: req.user.name || "BookVerse Customer",
       cus_email: req.user.email || "customer@example.com",
-      cus_phone: phone.trim(),
       cus_add1: address.trim(),
       cus_city: city.trim(),
       cus_postcode: postcode.trim(),
       cus_country: "Bangladesh",
-      success_url: `${backendUrl}/api/payment/success`,
-      fail_url: `${backendUrl}/api/payment/fail`,
-      cancel_url: `${backendUrl}/api/payment/cancel`,
-      type: "json",
+      cus_phone: phone.trim(),
+
+      ship_name: req.user.name || "BookVerse Customer",
+      ship_add1: address.trim(),
+      ship_city: city.trim(),
+      ship_postcode: postcode.trim(),
+      ship_country: "Bangladesh",
     };
 
-    const response = await fetch(AAMARPAY_PAYMENT_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(paymentData),
-    });
+    const result = await sslcz.init(paymentData);
 
-    const result = await response.json();
-
-    if (
-      !response.ok ||
-      String(result.result).toLowerCase() !== "true" ||
-      !result.payment_url
-    ) {
-      console.error("aamarPay initiation response:", result);
+    if (!result || !result.GatewayPageURL) {
+      console.error("SSLCommerz initiation response:", result);
 
       order.paymentStatus = "Failed";
       await order.save();
 
       return res.status(502).json({
-        message: "Could not create a payment session.",
-        details: result.message || result.error || "Please try again.",
+        message: "Could not create an SSLCommerz payment session.",
       });
     }
 
     return res.status(200).json({
       message: "Payment session created.",
-      paymentUrl: result.payment_url,
+      paymentUrl: result.GatewayPageURL,
       orderId: order._id,
       subtotal,
       discountAmount,
@@ -376,105 +398,95 @@ const initiatePayment = async (req, res) => {
       couponCode: appliedCouponCode,
     });
   } catch (error) {
-    console.error("aamarPay initiation error:", error);
+    console.error("SSLCommerz initiation error:", error);
 
-    if (order && order.paymentStatus === "Unpaid") {
-      order.paymentStatus = "Failed";
-      await order.save().catch(console.error);
-    }
+    // Keep an ambiguous initiation failure Unpaid.
+    // The provider may have created a session despite a network timeout.
 
     return res.status(500).json({
-      message: error.message || "Payment initiation failed.",
+      message: "Payment initiation failed. Please check your orders before retrying.",
     });
   }
 };
 
-// Handle successful payment callback.
+// Successful payment callback.
 const paymentSuccess = async (req, res) => {
   const frontendUrl = process.env.FRONTEND_URL;
 
   try {
-    const transactionId = req.body.mer_txnid;
+    const transactionId = req.body.tran_id;
+    const valId = req.body.val_id;
 
-    if (!transactionId) {
+    if (!transactionId || !valId) {
       return res.redirect(`${frontendUrl}/payment/failed`);
     }
 
-    const order = await Order.findOne({ transactionId });
+    const order = await Order.findOne({
+      transactionId,
+    });
 
     if (!order) {
       return res.redirect(`${frontendUrl}/payment/failed`);
     }
 
-    await validateTransaction(transactionId, order);
+    // Never trust the browser callback alone.
+    await validateTransaction(valId, order);
     await completePaidOrder(order._id);
 
     return res.redirect(
       `${frontendUrl}/payment/success?orderId=${order._id}`
     );
   } catch (error) {
-    console.error("aamarPay success verification error:", error);
+    console.error("SSLCommerz success verification error:", error);
+
     return res.redirect(`${frontendUrl}/payment/failed`);
   }
 };
 
-// Handle failed payment.
+// Failed payment callback.
+// Does not modify payment status without verification.
 const paymentFail = async (req, res) => {
-  try {
-    const transactionId = req.body.mer_txnid;
-
-    if (transactionId) {
-      await Order.updateOne(
-        { transactionId, paymentStatus: "Unpaid" },
-        { $set: { paymentStatus: "Failed" } }
-      );
-    }
-  } catch (error) {
-    console.error("aamarPay failure callback error:", error);
-  }
-
-  return res.redirect(`${process.env.FRONTEND_URL}/payment/failed`);
+  return res.redirect(
+    `${process.env.FRONTEND_URL}/payment/failed`
+  );
 };
 
-// Handle cancelled payment.
+// Cancelled payment callback.
+// Does not modify payment status without verification.
 const paymentCancel = async (req, res) => {
-  try {
-    const transactionId = req.body.mer_txnid;
-
-    if (transactionId) {
-      await Order.updateOne(
-        { transactionId, paymentStatus: "Unpaid" },
-        { $set: { paymentStatus: "Failed" } }
-      );
-    }
-  } catch (error) {
-    console.error("aamarPay cancellation callback error:", error);
-  }
-
-  return res.redirect(`${process.env.FRONTEND_URL}/payment/cancelled`);
+  return res.redirect(
+    `${process.env.FRONTEND_URL}/payment/cancelled`
+  );
 };
 
-// Payment notification handler.
+// Server-to-server IPN notification.
 const paymentIPN = async (req, res) => {
   try {
-    const transactionId = req.body.mer_txnid;
+    const transactionId = req.body.tran_id;
+    const valId = req.body.val_id;
 
-    if (!transactionId) {
-      return res.status(400).send("Missing transaction ID.");
+    if (!transactionId || !valId) {
+      return res.status(400).send("Missing transaction information.");
     }
 
-    const order = await Order.findOne({ transactionId });
+    const order = await Order.findOne({
+      transactionId,
+    });
 
     if (!order) {
       return res.status(404).send("Order not found.");
     }
 
-    await validateTransaction(transactionId, order);
+    // Validate directly with SSLCommerz.
+    await validateTransaction(valId, order);
+
+    // Update order only after successful validation.
     await completePaidOrder(order._id);
 
     return res.status(200).send("Payment verified.");
   } catch (error) {
-    console.error("aamarPay notification error:", error);
+    console.error("SSLCommerz IPN verification error:", error);
+
     return res.status(400).send("Payment could not be verified.");
   }
 };
