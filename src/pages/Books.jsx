@@ -3,6 +3,226 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 
+const API = "https://bookverse-backend-hy7j.onrender.com/api";
+
+// Individual book card with reviews
+function BookCard({ book, addToCart, addToWishlist, addingBookId }) {
+  const [reviews, setReviews] = useState([]);
+  const [rating, setRating] = useState("5");
+  const [comment, setComment] = useState("");
+  const [reviewMessage, setReviewMessage] = useState("");
+  const [reviewLoading, setReviewLoading] = useState(false);
+
+  const token = localStorage.getItem("token");
+
+  // Load reviews for this book
+  const loadReviews = async () => {
+    try {
+      const response = await fetch(`${API}/reviews/${book._id}`);
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to load reviews");
+      }
+
+      setReviews(data.reviews || []);
+    } catch (error) {
+      console.error("REVIEW LOAD ERROR:", error);
+    }
+  };
+
+  useEffect(() => {
+    loadReviews();
+  }, [book._id]);
+
+  // Submit review
+  const submitReview = async (e) => {
+    e.preventDefault();
+
+    if (!token) {
+      setReviewMessage("Please login to submit a review.");
+      return;
+    }
+
+    if (!comment.trim()) {
+      setReviewMessage("Please write a comment.");
+      return;
+    }
+
+    try {
+      setReviewLoading(true);
+      setReviewMessage("");
+
+      const response = await fetch(`${API}/reviews/${book._id}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          rating: Number(rating),
+          comment: comment.trim(),
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to submit review");
+      }
+
+      setReviewMessage("Review submitted successfully!");
+      setComment("");
+      setRating("5");
+
+      await loadReviews();
+    } catch (error) {
+      setReviewMessage(error.message);
+    } finally {
+      setReviewLoading(false);
+    }
+  };
+
+  return (
+    <div className="col-md-4 mb-4" key={book._id}>
+      <div className="card h-100 shadow-sm">
+        <img
+          src={book.image || "https://picsum.photos/300/400"}
+          className="card-img-top"
+          alt={book.title || "Book"}
+          style={{
+            height: "350px",
+            objectFit: "cover",
+          }}
+        />
+
+        <div className="card-body d-flex flex-column">
+          <h5 className="card-title">
+            {book.title || "Untitled Book"}
+          </h5>
+
+          <p className="text-muted">
+            by {book.author || "Unknown Author"}
+          </p>
+
+          <p className="card-text">
+            {book.description || "No description available."}
+          </p>
+
+          <span className="badge bg-secondary mb-3 align-self-start">
+            {book.category || "Other"}
+          </span>
+
+          <h5 className="text-primary mb-3">
+            ৳{book.price ?? 0}
+          </h5>
+
+          <button
+            className="btn btn-primary mb-2"
+            onClick={() => addToCart(book)}
+          >
+            Add to Cart
+          </button>
+
+          <button
+            className="btn btn-outline-danger mb-3"
+            onClick={() => addToWishlist(book._id)}
+            disabled={addingBookId === book._id}
+          >
+            {addingBookId === book._id
+              ? "Adding..."
+              : "Add to Wishlist"}
+          </button>
+
+          <hr />
+
+          {/* Reviews section */}
+          <h5 className="mb-3">Customer Reviews</h5>
+
+          {reviews.length === 0 ? (
+            <p className="text-muted">
+              No reviews yet. Be the first to review this book!
+            </p>
+          ) : (
+            <div className="mb-3">
+              {reviews.map((review) => (
+                <div
+                  key={review._id}
+                  className="border rounded p-2 mb-2"
+                >
+                  <strong>
+                    {review.user?.name || "Customer"}
+                  </strong>
+
+                  <div className="text-warning">
+                    {"★".repeat(review.rating)}
+                    {"☆".repeat(5 - review.rating)}
+                  </div>
+
+                  <p className="mb-1">{review.comment}</p>
+
+                  <small className="text-muted">
+                    {review.createdAt
+                      ? new Date(review.createdAt).toLocaleDateString()
+                      : ""}
+                  </small>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Write a review form */}
+          <h6 className="mt-2">Write a Review</h6>
+
+          <form onSubmit={submitReview}>
+            <label className="form-label">
+              Your Rating
+            </label>
+
+            <select
+              className="form-select mb-2"
+              value={rating}
+              onChange={(e) => setRating(e.target.value)}
+            >
+              <option value="5">5 - Excellent</option>
+              <option value="4">4 - Very Good</option>
+              <option value="3">3 - Good</option>
+              <option value="2">2 - Fair</option>
+              <option value="1">1 - Poor</option>
+            </select>
+
+            <label className="form-label">
+              Your Comment
+            </label>
+
+            <textarea
+              className="form-control mb-2"
+              rows="3"
+              placeholder="Write your review..."
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+            />
+
+            <button
+              type="submit"
+              className="btn btn-success w-100"
+              disabled={reviewLoading}
+            >
+              {reviewLoading ? "Submitting..." : "Submit Review"}
+            </button>
+          </form>
+
+          {reviewMessage && (
+            <div className="alert alert-info mt-2 mb-0">
+              {reviewMessage}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Books() {
   const [books, setBooks] = useState([]);
   const [search, setSearch] = useState("");
@@ -14,8 +234,6 @@ function Books() {
 
   const [searchParams] = useSearchParams();
   const { addToCart } = useCart();
-
-  const API = "https://bookverse-backend-hy7j.onrender.com/api";
 
   // Read category from URL
   useEffect(() => {
@@ -39,7 +257,6 @@ function Books() {
         return response.json();
       })
       .then((data) => {
-        console.log("BOOKS FROM API:", data);
         setBooks(data);
         setLoading(false);
       })
@@ -63,15 +280,12 @@ function Books() {
       setAddingBookId(bookId);
       setWishlistMessage("");
 
-      const response = await fetch(
-        `${API}/wishlist/${bookId}`,
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await fetch(`${API}/wishlist/${bookId}`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
       const data = await response.json();
 
@@ -79,7 +293,7 @@ function Books() {
         throw new Error(data.message || "Failed to add book");
       }
 
-      setWishlistMessage("❤️ Book added to your wishlist!");
+      setWishlistMessage("Book added to your wishlist!");
     } catch (err) {
       setWishlistMessage(err.message);
     } finally {
@@ -102,7 +316,6 @@ function Books() {
     const title = String(book.title || "").toLowerCase();
     const author = String(book.author || "").toLowerCase();
     const bookCategory = String(book.category || "");
-
     const searchValue = search.toLowerCase();
 
     const matchesSearch =
@@ -136,21 +349,18 @@ function Books() {
 
   return (
     <div className="container py-5">
-
       <h1 className="text-center mb-5">
-        📚 All Books
+        All Books
       </h1>
 
-      {/* Wishlist Message */}
       {wishlistMessage && (
         <div className="alert alert-info">
           {wishlistMessage}
         </div>
       )}
 
-      {/* Search + Category */}
+      {/* Search and Category */}
       <div className="row justify-content-center mb-5">
-
         <div className="col-md-6 mb-3">
           <input
             type="text"
@@ -174,12 +384,10 @@ function Books() {
             ))}
           </select>
         </div>
-
       </div>
 
       {/* Books */}
       <div className="row">
-
         {filteredBooks.length === 0 ? (
           <div className="col-12 text-center">
             <div className="alert alert-info">
@@ -188,73 +396,16 @@ function Books() {
           </div>
         ) : (
           filteredBooks.map((book) => (
-            <div
-              className="col-md-4 mb-4"
+            <BookCard
               key={book._id}
-            >
-              <div className="card h-100 shadow-sm">
-
-                <img
-                  src={
-                    book.image ||
-                    "https://picsum.photos/300/400"
-                  }
-                  className="card-img-top"
-                  alt={book.title || "Book"}
-                  style={{
-                    height: "350px",
-                    objectFit: "cover",
-                  }}
-                />
-
-                <div className="card-body d-flex flex-column">
-
-                  <h5 className="card-title">
-                    {book.title || "Untitled Book"}
-                  </h5>
-
-                  <p className="text-muted">
-                    by {book.author || "Unknown Author"}
-                  </p>
-
-                  <p className="card-text">
-                    {book.description ||
-                      "No description available."}
-                  </p>
-
-                  <span className="badge bg-secondary mb-3 align-self-start">
-                    {book.category || "Other"}
-                  </span>
-
-                  <h5 className="text-primary mb-3">
-                    ৳{book.price ?? 0}
-                  </h5>
-
-                  <button
-                    className="btn btn-primary mb-2"
-                    onClick={() => addToCart(book)}
-                  >
-                    🛒 Add to Cart
-                  </button>
-
-                  <button
-                    className="btn btn-outline-danger"
-                    onClick={() => addToWishlist(book._id)}
-                    disabled={addingBookId === book._id}
-                  >
-                    {addingBookId === book._id
-                      ? "Adding..."
-                      : "❤️ Add to Wishlist"}
-                  </button>
-
-                </div>
-              </div>
-            </div>
+              book={book}
+              addToCart={addToCart}
+              addToWishlist={addToWishlist}
+              addingBookId={addingBookId}
+            />
           ))
         )}
-
       </div>
-
     </div>
   );
 }
