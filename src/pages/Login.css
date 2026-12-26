@@ -1,0 +1,159 @@
+
+/* ==============================
+   BOOKVERSE LOGIN PAGE
+============================== */
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 24px 90px;
+  background: #FBF7F0;
+}
+
+/* LOGIN CONTAINER */
+
+.login-container {
+  width: 100%;
+  max-width: 580px;
+  padding: 60px 58px;
+  background: #FFFFFF;
+  border: 1px solid #E8DFD2;
+  border-radius: 24px;
+  box-shadow: 0 15px 40px rgba(43, 48, 73, 0.10);
+}
+
+/* HEADING */
+
+.login-heading {
+  text-align: center;
+  margin-bottom: 42px;
+}
+
+.login-heading h1 {
+  color: #252D49;
+  font-size: 40px;
+  font-weight: 750;
+  margin-bottom: 14px;
+}
+
+.login-heading p {
+  color: #817B75;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+/* FORM */
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.login-form label {
+  display: block;
+  margin-bottom: 11px;
+  color: #34394F;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.login-form input {
+  width: 100%;
+  padding: 18px 17px;
+  border: 1px solid #DDD8D0;
+  border-radius: 12px;
+  background: #FFFEFC;
+  color: #333344;
+  font-size: 16px;
+  outline: none;
+  transition: 0.2s ease;
+}
+
+.login-form input:focus {
+  border-color: #D49A3A;
+  box-shadow: 0 0 0 4px rgba(212, 154, 58, 0.14);
+}
+
+/* FORGOT PASSWORD */
+
+.login-forgot {
+  text-align: right;
+  margin-top: -12px;
+}
+
+.login-forgot a {
+  color: #A66D19;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.login-forgot a:hover {
+  color: #754B12;
+  text-decoration: underline;
+}
+
+/* LOGIN BUTTON */
+
+.login-button {
+  width: 100%;
+  padding: 18px;
+  border: none;
+  border-radius: 12px;
+  background: #293451;
+  color: #FFFFFF;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.login-button:hover {
+  background: #1C263F;
+  transform: translateY(-2px);
+}
+
+/* REGISTER LINK */
+
+.login-register {
+  margin-top: 32px;
+  text-align: center;
+  color: #77716C;
+  font-size: 15px;
+}
+
+.login-register a {
+  color: #A66D19;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.login-register a:hover {
+  text-decoration: underline;
+}
+
+/* MESSAGE */
+
+.login-error {
+  padding: 14px 16px;
+  margin-bottom: 22px;
+  border-radius: 9px;
+  background: #FCEBE6;
+  color: #A33F32;
+  font-size: 15px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+  .login-container {
+    padding: 40px 25px;
+  }
+
+  .login-heading h1 {
+    font-size: 32px;
+  }
+}

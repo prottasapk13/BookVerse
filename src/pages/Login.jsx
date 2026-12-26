@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import "./Login.css";
 
 function Login() {
   const [formData, setFormData] = useState({
@@ -59,78 +60,65 @@ function Login() {
   };
 
   return (
-    <div className="container py-5">
-      <div className="row justify-content-center">
-        <div className="col-md-5">
-          <div className="card shadow-sm">
-            <div className="card-body p-4">
-              <h2 className="text-center mb-4">
-                Login to BookVerse
-              </h2>
+    <div className="login-page">
+      <div className="login-container">
 
-              {message && (
-                <div className="alert alert-info">
-                  {message}
-                </div>
-              )}
-
-              <form onSubmit={handleSubmit}>
-                <div className="mb-3">
-                  <label className="form-label">
-                    Email
-                  </label>
-
-                  <input
-                    type="email"
-                    name="email"
-                    className="form-control"
-                    placeholder="Enter your email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-
-                <div className="mb-2">
-                  <label className="form-label">
-                    Password
-                  </label>
-
-                  <input
-                    type="password"
-                    name="password"
-                    className="form-control"
-                    placeholder="Enter your password"
-                    value={formData.password}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-
-                {/* Forgot Password Link */}
-                <div className="text-end mb-3">
-                  <Link to="/forgot-password">
-                    Forgot Password?
-                  </Link>
-                </div>
-
-                <button
-                  type="submit"
-                  className="btn btn-primary w-100"
-                >
-                  Login
-                </button>
-              </form>
-
-              <p className="text-center mt-3">
-                Don't have an account?{" "}
-                <Link to="/register">
-                  Register
-                </Link>
-              </p>
-            </div>
-          </div>
+        <div className="login-heading">
+          <h1>Welcome Back!</h1>
+          <p>Sign in to continue your reading journey with BookVerse.</p>
         </div>
+
+        {message && (
+          <div className="login-error">
+            {message}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="login-form">
+
+          <div>
+            <label>Email Address</label>
+            <input
+              type="email"
+              name="email"
+              placeholder="Enter your email"
+              value={formData.email}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <div>
+            <label>Password</label>
+            <input
+              type="password"
+              name="password"
+              placeholder="Enter your password"
+              value={formData.password}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <div className="login-forgot">
+            <Link to="/forgot-password">
+              Forgot Password?
+            </Link>
+          </div>
+
+          <button type="submit" className="login-button">
+            Login to BookVerse
+          </button>
+
+        </form>
+
+        <p className="login-register">
+          Don't have an account?{" "}
+          <Link to="/register">
+            Create an Account
+          </Link>
+        </p>
+
       </div>
     </div>
   );

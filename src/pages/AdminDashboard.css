@@ -1,0 +1,781 @@
+
+/* =========================================
+   BOOKVERSE ADMIN DASHBOARD
+========================================= */
+
+.admin-dashboard {
+  max-width: 1450px;
+  padding-top: 45px !important;
+  padding-bottom: 80px !important;
+  color: #34323A;
+}
+
+/* MAIN HEADING */
+
+.admin-dashboard > h1 {
+  color: #49344F;
+  font-size: 38px;
+  font-weight: 800;
+  margin-bottom: 38px !important;
+  letter-spacing: -0.7px;
+}
+
+.admin-dashboard > h1::after {
+  content: "";
+  display: block;
+  width: 75px;
+  height: 5px;
+  background: #B58A42;
+  border-radius: 10px;
+  margin: 14px auto 0;
+}
+
+/* SECTION CARDS */
+
+.admin-dashboard > .card {
+  border: 1px solid #E8DFD2 !important;
+  border-radius: 17px !important;
+  background: #FFFFFF;
+  box-shadow: 0 7px 24px rgba(57, 44, 55, 0.06) !important;
+  margin-bottom: 35px !important;
+  overflow: hidden;
+  transition: box-shadow 0.2s ease;
+}
+
+.admin-dashboard > .card:hover {
+  box-shadow: 0 10px 30px rgba(57, 44, 55, 0.10) !important;
+}
+
+.admin-dashboard .card-body {
+  padding: 30px;
+}
+
+/* SECTION HEADINGS */
+
+.admin-dashboard .card h3 {
+  color: #49344F;
+  font-size: 23px;
+  font-weight: 750;
+  padding-bottom: 15px;
+  margin-bottom: 25px !important;
+  border-bottom: 2px solid #EEE6DA;
+}
+
+.admin-dashboard .card h5 {
+  color: #765B35;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* DIFFERENT SECTION HIGHLIGHTS */
+
+.admin-dashboard > .card:nth-of-type(1) h3 {
+  border-bottom-color: #D8C4E5;
+}
+
+.admin-dashboard > .card:nth-of-type(2) h3 {
+  border-bottom-color: #C6DED0;
+}
+
+.admin-dashboard > .card:nth-of-type(3) h3 {
+  border-bottom-color: #E9D4A8;
+}
+
+.admin-dashboard > .card:nth-of-type(4) h3 {
+  border-bottom-color: #D5C7E8;
+}
+
+.admin-dashboard > .card:nth-of-type(5) h3 {
+  border-bottom-color: #C8DCE8;
+}
+
+.admin-dashboard > .card:nth-of-type(6) h3 {
+  border-bottom-color: #E8C9C2;
+}
+
+/* LABELS */
+
+.admin-dashboard .form-label {
+  color: #514458;
+  font-size: 14px;
+  font-weight: 650;
+  margin-bottom: 9px;
+}
+
+/* INPUTS */
+
+.admin-dashboard .form-control,
+.admin-dashboard .form-select {
+  min-height: 44px;
+  border: 1px solid #DED8D0;
+  border-radius: 9px;
+  background-color: #FFFEFC;
+  color: #38333B;
+  font-size: 14px;
+  padding: 10px 13px;
+  box-shadow: none;
+  transition: 0.2s ease;
+}
+
+.admin-dashboard textarea.form-control {
+  min-height: 100px;
+}
+
+.admin-dashboard .form-control:focus,
+.admin-dashboard .form-select:focus {
+  border-color: #95729A;
+  box-shadow: 0 0 0 3px rgba(112, 70, 111, 0.12);
+}
+
+/* BUTTONS */
+
+.admin-dashboard .btn {
+  border-radius: 8px;
+  padding: 9px 17px;
+  font-size: 13px;
+  font-weight: 650;
+  transition: 0.2s ease;
+}
+
+.admin-dashboard .btn:hover {
+  transform: translateY(-1px);
+}
+
+/* PRIMARY BUTTON */
+
+.admin-dashboard .btn-primary {
+  background: #70466F;
+  border-color: #70466F;
+  color: #FFFFFF;
+}
+
+.admin-dashboard .btn-primary:hover {
+  background: #583557;
+  border-color: #583557;
+}
+
+/* SECONDARY BUTTON */
+
+.admin-dashboard .btn-secondary {
+  background: #EAE5EC;
+  border-color: #EAE5EC;
+  color: #514458;
+}
+
+/* SUCCESS BUTTON */
+
+.admin-dashboard .btn-success {
+  background: #397052;
+  border-color: #397052;
+}
+
+/* WARNING BUTTON */
+
+.admin-dashboard .btn-warning {
+  background: #E6BD69;
+  border-color: #E6BD69;
+  color: #44351E;
+}
+
+/* DANGER BUTTON */
+
+.admin-dashboard .btn-danger {
+  background: #A64F50;
+  border-color: #A64F50;
+}
+
+/* TABLES */
+
+.admin-dashboard .table-responsive {
+  border-radius: 10px;
+}
+
+.admin-dashboard .table {
+  margin-bottom: 0;
+  vertical-align: middle;
+  font-size: 13px;
+  border-color: #EAE3DA;
+}
+
+.admin-dashboard .table thead th {
+  padding: 15px 12px;
+  background: #F0E9F1;
+  color: #49344F;
+  font-size: 13px;
+  font-weight: 750;
+  white-space: nowrap;
+  border-bottom: 2px solid #D9C9DC;
+}
+
+.admin-dashboard .table tbody td {
+  padding: 13px 12px;
+  color: #514B50;
+}
+
+.admin-dashboard .table-hover tbody tr:hover {
+  background: #FBF7F0;
+}
+
+/* TABLE IMAGES */
+
+.admin-dashboard .table img {
+  border-radius: 6px;
+  border: 1px solid #E8DFD2;
+}
+
+/* BADGES */
+
+.admin-dashboard .badge {
+  padding: 7px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.admin-dashboard .bg-success {
+  background-color: #397052 !important;
+}
+
+.admin-dashboard .bg-danger {
+  background-color: #A64F50 !important;
+}
+
+.admin-dashboard .bg-primary {
+  background-color: #70466F !important;
+}
+
+.admin-dashboard .bg-warning {
+  background-color: #E6BD69 !important;
+}
+
+/* ALERT MESSAGE */
+
+.admin-dashboard .alert {
+  border: none;
+  border-radius: 10px;
+  padding: 15px 20px;
+  background: #F0E9F1;
+  color: #49344F;
+  margin-bottom: 28px;
+}
+
+/* DIVIDER */
+
+.admin-dashboard hr {
+  border-color: #E8DFD2;
+  opacity: 1;
+}
+
+/* EMPTY STATES */
+
+.admin-dashboard .card-body > p {
+  color: #827A80;
+  font-size: 14px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+  .admin-dashboard {
+    padding: 30px 15px !important;
+  }
+
+  .admin-dashboard > h1 {
+    font-size: 30px;
+  }
+
+  .admin-dashboard .card-body {
+    padding: 20px 16px;
+  }
+
+  .admin-dashboard .card h3 {
+    font-size: 20px;
+  }
+
+  .admin-dashboard .table {
+    min-width: 650px;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-dashboard > h1 {
+    font-size: 26px;
+  }
+
+  .admin-dashboard .btn {
+    padding: 8px 12px;
+  }
+}
+
+
+/* =========================================
+   PLUM & GOLD WITH DISTINCT SECTION COLORS
+========================================= */
+
+/* Main heading */
+.admin-dashboard > h1 {
+  color: #49344F;
+}
+
+.admin-dashboard > h1::after {
+  background: linear-gradient(90deg, #70466F, #C49A52);
+}
+
+/* Common section styling */
+.admin-dashboard > .card {
+  border-top: 4px solid #C49A52 !important;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.admin-dashboard > .card:hover {
+  transform: translateY(-3px);
+}
+
+.admin-dashboard .card h3 {
+  position: relative;
+  padding-left: 14px;
+  border-bottom-width: 1px;
+}
+
+.admin-dashboard .card h3::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 2px;
+  width: 5px;
+  height: 24px;
+  border-radius: 5px;
+}
+
+/* 1. Book Management - Plum */
+.admin-dashboard > .card:nth-of-type(1) {
+  border-top-color: #70466F !important;
+}
+.admin-dashboard > .card:nth-of-type(1) h3::before {
+  background: #70466F;
+}
+.admin-dashboard > .card:nth-of-type(1) h3 {
+  border-bottom-color: #DCC9DF;
+}
+
+/* 2. Order Management - Teal */
+.admin-dashboard > .card:nth-of-type(2) {
+  border-top-color: #397B78 !important;
+}
+.admin-dashboard > .card:nth-of-type(2) h3::before {
+  background: #397B78;
+}
+.admin-dashboard > .card:nth-of-type(2) h3 {
+  border-bottom-color: #C7E0DB;
+}
+
+/* 3. User Management - Muted Gold */
+.admin-dashboard > .card:nth-of-type(3) {
+  border-top-color: #B58A42 !important;
+}
+.admin-dashboard > .card:nth-of-type(3) h3::before {
+  background: #B58A42;
+}
+.admin-dashboard > .card:nth-of-type(3) h3 {
+  border-bottom-color: #EADBB9;
+}
+
+/* 4. Coupon Management - Dusty Blue */
+.admin-dashboard > .card:nth-of-type(4) {
+  border-top-color: #56799A !important;
+}
+.admin-dashboard > .card:nth-of-type(4) h3::before {
+  background: #56799A;
+}
+.admin-dashboard > .card:nth-of-type(4) h3 {
+  border-bottom-color: #D0DFEC;
+}
+
+/* 5. Vendor Management - Forest Green */
+.admin-dashboard > .card:nth-of-type(5) {
+  border-top-color: #58805D !important;
+}
+.admin-dashboard > .card:nth-of-type(5) h3::before {
+  background: #58805D;
+}
+.admin-dashboard > .card:nth-of-type(5) h3 {
+  border-bottom-color: #D2E2D1;
+}
+
+/* 6. Additional Section - Terracotta */
+.admin-dashboard > .card:nth-of-type(6) {
+  border-top-color: #B76D52 !important;
+}
+.admin-dashboard > .card:nth-of-type(6) h3::before {
+  background: #B76D52;
+}
+.admin-dashboard > .card:nth-of-type(6) h3 {
+  border-bottom-color: #EBD2C7;
+}
+
+/* Keep primary buttons plum */
+.admin-dashboard .btn-primary {
+  background: #70466F;
+  border-color: #70466F;
+}
+
+.admin-dashboard .btn-primary:hover {
+  background: #583557;
+  border-color: #583557;
+}
+
+
+/* DIFFERENT COLORS FOR EACH SECTION NAME */
+
+.admin-dashboard > .card:nth-of-type(1) h3 {
+  color: #70466F;
+}
+
+.admin-dashboard > .card:nth-of-type(2) h3 {
+  color: #397B78;
+}
+
+.admin-dashboard > .card:nth-of-type(3) h3 {
+  color: #A47732;
+}
+
+.admin-dashboard > .card:nth-of-type(4) h3 {
+  color: #56799A;
+}
+
+.admin-dashboard > .card:nth-of-type(5) h3 {
+  color: #58805D;
+}
+
+.admin-dashboard > .card:nth-of-type(6) h3 {
+  color: #B76D52;
+}
+
+
+/* =========================================
+   MANAGE ORDERS - SPECIAL DESIGN
+========================================= */
+
+/* Orders section card */
+.admin-dashboard > .card:nth-of-type(2) {
+  border-top: 4px solid #397B78 !important;
+  background: linear-gradient(180deg, #F3F8F6 0%, #FFFFFF 100%);
+  box-shadow: 0 8px 25px rgba(57, 123, 120, 0.09) !important;
+}
+
+/* Orders heading */
+.admin-dashboard > .card:nth-of-type(2) h3 {
+  color: #286B67;
+  background: #E5F0EC;
+  padding: 17px 20px 17px 35px;
+  border: none;
+  border-radius: 10px;
+  margin-bottom: 25px !important;
+}
+
+.admin-dashboard > .card:nth-of-type(2) h3::before {
+  left: 14px;
+  top: 17px;
+  height: 24px;
+  background: #397B78;
+}
+
+/* Order table */
+.admin-dashboard > .card:nth-of-type(2) .table {
+  border-collapse: separate;
+  border-spacing: 0 7px;
+}
+
+.admin-dashboard > .card:nth-of-type(2) .table thead th {
+  background: #DCEBE5;
+  color: #245B56;
+  border: none;
+  padding: 15px 13px;
+}
+
+.admin-dashboard > .card:nth-of-type(2) .table tbody tr {
+  background: #FFFFFF;
+  box-shadow: 0 2px 7px rgba(45, 91, 82, 0.05);
+  transition: background 0.2s ease;
+}
+
+.admin-dashboard > .card:nth-of-type(2) .table tbody tr:hover {
+  background: #EFF7F3;
+}
+
+.admin-dashboard > .card:nth-of-type(2) .table tbody td {
+  padding: 15px 13px;
+  border-top: 1px solid #E4EEE9;
+  border-bottom: 1px solid #E4EEE9;
+}
+
+.admin-dashboard > .card:nth-of-type(2) .table tbody td:first-child {
+  border-left: 1px solid #E4EEE9;
+  border-radius: 8px 0 0 8px;
+}
+
+.admin-dashboard > .card:nth-of-type(2) .table tbody td:last-child {
+  border-right: 1px solid #E4EEE9;
+  border-radius: 0 8px 8px 0;
+}
+
+/* Order action buttons */
+.admin-dashboard > .card:nth-of-type(2) .btn {
+  margin: 3px;
+}
+
+/* Responsive spacing */
+@media (max-width: 768px) {
+  .admin-dashboard > .card:nth-of-type(2) h3 {
+    font-size: 20px;
+    padding: 15px 15px 15px 32px;
+  }
+}
+
+/* =========================================
+   MANAGE ORDERS - PLUM & GOLD REDESIGN
+========================================= */
+
+.manage-orders-card {
+  background: #F8F3F9 !important;
+  border: 1px solid #E4D7E8 !important;
+  border-top: 5px solid #70466F !important;
+  border-radius: 18px !important;
+  box-shadow: 0 10px 28px rgba(73, 52, 79, 0.09) !important;
+}
+
+.manage-orders-card .card-body {
+  padding: 32px;
+}
+
+/* Heading */
+.manage-orders-card h3 {
+  color: #70466F !important;
+  background: linear-gradient(110deg, #EDE2F0, #F7EEDC);
+  border: none !important;
+  border-radius: 12px;
+  padding: 19px 22px !important;
+  margin-bottom: 28px !important;
+  font-size: 25px !important;
+  letter-spacing: 0.2px;
+}
+
+.manage-orders-card h3::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 25px;
+  background: #B58A42;
+  border-radius: 5px;
+  margin-right: 13px;
+  vertical-align: middle;
+}
+
+/* Table container */
+.manage-orders-card .table-responsive {
+  background: #FFFFFF;
+  padding: 12px;
+  border: 1px solid #EAE0EC;
+  border-radius: 13px;
+}
+
+/* Table headings */
+.manage-orders-card .table {
+  border-collapse: separate;
+  border-spacing: 0 8px;
+  margin-bottom: 0;
+}
+
+.manage-orders-card .table thead th {
+  background: #70466F;
+  color: #FFFFFF;
+  border: none;
+  padding: 17px 14px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.manage-orders-card .table thead th:first-child {
+  border-radius: 9px 0 0 9px;
+}
+
+.manage-orders-card .table thead th:last-child {
+  border-radius: 0 9px 9px 0;
+}
+
+/* Table rows */
+.manage-orders-card .table tbody tr {
+  background: #FBF8FC;
+  transition: all 0.2s ease;
+}
+
+.manage-orders-card .table tbody tr:hover {
+  background: #F2EAF4;
+  transform: scale(1.003);
+}
+
+.manage-orders-card .table tbody td {
+  padding: 17px 14px;
+  color: #514653;
+  border-top: 1px solid #EEE5F0;
+  border-bottom: 1px solid #EEE5F0;
+}
+
+.manage-orders-card .table tbody td:first-child {
+  border-left: 3px solid #B58A42;
+  border-radius: 8px 0 0 8px;
+  color: #70466F;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.manage-orders-card .table tbody td:last-child {
+  border-right: 1px solid #EEE5F0;
+  border-radius: 0 8px 8px 0;
+}
+
+/* Customer details */
+.manage-orders-card small {
+  display: inline-block;
+  margin-top: 5px;
+  color: #8B7C8D;
+  font-size: 12px;
+}
+
+/* Order total */
+.manage-orders-card .table tbody td:nth-child(3) {
+  color: #98702F;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+/* Status dropdown */
+.manage-orders-card .form-select {
+  min-width: 135px;
+  min-height: 42px;
+  background-color: #F5EFF7;
+  color: #70466F;
+  border: 1px solid #D8C6DE;
+  border-radius: 9px;
+  font-weight: 650;
+}
+
+.manage-orders-card .form-select:focus {
+  border-color: #95729A;
+  box-shadow: 0 0 0 3px rgba(112, 70, 111, 0.13);
+}
+
+/* Empty state */
+.manage-orders-card .card-body > p {
+  background: #F0E7F2;
+  color: #70466F;
+  text-align: center;
+  padding: 35px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .manage-orders-card .card-body {
+    padding: 18px;
+  }
+
+  .manage-orders-card h3 {
+    font-size: 21px !important;
+  }
+
+  .manage-orders-card .table {
+    min-width: 700px;
+  }
+}
+
+/* GOLD BORDER FOR ALL ADMIN SECTIONS */
+
+.admin-dashboard > .card {
+  border: 1.5px solid #C49A52 !important;
+  border-top: 4px solid #C49A52 !important;
+  border-radius: 17px !important;
+  box-shadow: 0 6px 22px rgba(181, 138, 66, 0.10) !important;
+}
+
+/* Gold border hover effect */
+.admin-dashboard > .card:hover {
+  border-color: #A47732 !important;
+  box-shadow: 0 9px 26px rgba(181, 138, 66, 0.17) !important;
+}
+
+
+/* =========================================
+   MORE VIBRANT SECTION DISTINCTION
+========================================= */
+
+/* Books - Rich Plum */
+.admin-dashboard > .card:nth-of-type(1) {
+  border-top: 6px solid #7040A0 !important;
+}
+.admin-dashboard > .card:nth-of-type(1) h3 {
+  color: #7040A0 !important;
+  background: #F0E4FA;
+  padding: 14px 18px;
+  border-radius: 9px;
+}
+
+/* Orders - Vibrant Teal */
+.manage-orders-card {
+  border-top: 6px solid #087F8C !important;
+}
+.manage-orders-card h3 {
+  color: #087F8C !important;
+  background: #DDF5F5;
+  padding: 14px 18px !important;
+  border-radius: 9px;
+}
+
+/* Users - Rich Gold */
+.admin-dashboard > .card:nth-of-type(3) {
+  border-top: 6px solid #B47A12 !important;
+}
+.admin-dashboard > .card:nth-of-type(3) h3 {
+  color: #986509 !important;
+  background: #FFF0CC;
+  padding: 14px 18px;
+  border-radius: 9px;
+}
+
+/* Coupons - Vibrant Blue */
+.admin-dashboard > .card:nth-of-type(4) {
+  border-top: 6px solid #356CCB !important;
+}
+.admin-dashboard > .card:nth-of-type(4) h3 {
+  color: #356CCB !important;
+  background: #E4EDFF;
+  padding: 14px 18px;
+  border-radius: 9px;
+}
+
+/* Vendors - Emerald Green */
+.admin-dashboard > .card:nth-of-type(5) {
+  border-top: 6px solid #26834A !important;
+}
+.admin-dashboard > .card:nth-of-type(5) h3 {
+  color: #26834A !important;
+  background: #E1F4E7;
+  padding: 14px 18px;
+  border-radius: 9px;
+}
+
+/* Gold outline for every section */
+.admin-dashboard > .card {
+  border: 1.5px solid #C49A52 !important;
+  border-top-width: 6px !important;
+  border-radius: 16px !important;
+}
+
+/* Consistent heading typography */
+.admin-dashboard > .card h3 {
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: 0.1px;
+  border-bottom: none !important;
+}

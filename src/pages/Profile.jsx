@@ -1,12 +1,19 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import "./Profile.css";
 
 function Profile() {
   const navigate = useNavigate();
 
   const [user, setUser] = useState(() => {
     const savedUser = localStorage.getItem("user");
-    return savedUser ? JSON.parse(savedUser) : null;
+
+    try {
+      return savedUser ? JSON.parse(savedUser) : null;
+    } catch {
+      return null;
+    }
   });
 
   const [editing, setEditing] = useState(false);
@@ -18,6 +25,7 @@ function Profile() {
 
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const handleChange = (e) => {
     setFormData({
@@ -37,6 +45,7 @@ function Profile() {
     }
 
     try {
+      setSaving(true);
       setMessage("");
       setError("");
 
@@ -75,11 +84,15 @@ function Profile() {
         email: data.user.email,
       });
 
+      window.dispatchEvent(new Event("authChange"));
+
       setEditing(false);
-      setMessage("Profile updated successfully!");
+      setMessage("Your profile has been updated successfully!");
     } catch (error) {
       console.error("PROFILE UPDATE ERROR:", error);
       setError("Unable to connect to the server.");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -88,225 +101,217 @@ function Profile() {
     localStorage.removeItem("user");
 
     setUser(null);
+    window.dispatchEvent(new Event("authChange"));
     navigate("/login");
   };
 
   if (!user) {
     return (
-      <div className="container py-5">
-        <div className="row justify-content-center">
-          <div className="col-md-6">
-            <div className="card shadow-sm text-center">
-              <div className="card-body p-5">
-                <h2 className="mb-3">👤 My Profile</h2>
-
-                <p className="text-muted mb-4">
-                  Please login to view your profile.
-                </p>
-
-                <Link to="/login" className="btn btn-primary">
-                  Login
-                </Link>
-              </div>
-            </div>
+      <section className="profile-page">
+        <div className="container">
+          <div className="profile-login-card">
+            <div className="profile-avatar">♙</div>
+            <h2>Welcome to BookVerse</h2>
+            <p>Please login to view and manage your profile.</p>
+            <Link to="/login" className="profile-primary-button">
+              Login to Continue →
+            </Link>
           </div>
         </div>
-      </div>
+      </section>
     );
   }
 
+  const roleName =
+    user.role === "admin"
+      ? "Administrator"
+      : user.role === "vendor"
+      ? "Vendor"
+      : "Customer";
+
   return (
-    <div className="container py-5">
-      <div className="row justify-content-center">
-        <div className="col-md-7">
-          <div className="card shadow-sm">
+    <section className="profile-page">
+      <div className="container">
+        <div className="profile-heading">
+          <span>YOUR BOOKVERSE ACCOUNT</span>
+          <h1>My <strong>Profile</strong></h1>
+          <p>Manage your personal information and explore your account.</p>
+        </div>
 
-            <div className="card-header bg-dark text-white text-center py-4">
-              <div
-                className="rounded-circle bg-light text-dark d-inline-flex align-items-center justify-content-center mb-3"
-                style={{
-                  width: "80px",
-                  height: "80px",
-                  fontSize: "35px",
-                }}
-              >
-                👤
-              </div>
-
-              <h2 className="mb-0">My Profile</h2>
+        <div className="profile-card">
+          <div className="profile-card-header">
+            <div className="profile-avatar">
+              ♙
             </div>
 
-            <div className="card-body p-4">
+            <div className="profile-header-info">
+              <span>WELCOME BACK</span>
+              <h2>{user.name}</h2>
+              <p>{user.email}</p>
+            </div>
 
-              {message && (
-                <div className="alert alert-success">
-                  {message}
-                </div>
-              )}
-
-              {error && (
-                <div className="alert alert-danger">
-                  {error}
-                </div>
-              )}
-
-              {editing ? (
-                <form onSubmit={handleUpdate}>
-
-                  <div className="mb-4">
-                    <label className="form-label">
-                      Full Name
-                    </label>
-
-                    <input
-                      type="text"
-                      name="name"
-                      className="form-control"
-                      value={formData.name}
-                      onChange={handleChange}
-                      required
-                    />
-                  </div>
-
-                  <div className="mb-4">
-                    <label className="form-label">
-                      Email Address
-                    </label>
-
-                    <input
-                      type="email"
-                      name="email"
-                      className="form-control"
-                      value={formData.email}
-                      onChange={handleChange}
-                      required
-                    />
-                  </div>
-
-                  <div className="d-flex gap-2">
-                    <button
-                      type="submit"
-                      className="btn btn-success"
-                    >
-                      💾 Save Changes
-                    </button>
-
-                    <button
-                      type="button"
-                      className="btn btn-secondary"
-                      onClick={() => {
-                        setEditing(false);
-
-                        setFormData({
-                          name: user.name,
-                          email: user.email,
-                        });
-
-                        setMessage("");
-                        setError("");
-                      }}
-                    >
-                      Cancel
-                    </button>
-                  </div>
-
-                </form>
-              ) : (
-                <>
-                  <div className="mb-4">
-                    <label className="form-label text-muted">
-                      Full Name
-                    </label>
-
-                    <div className="form-control bg-light">
-                      {user.name}
-                    </div>
-                  </div>
-
-                  <div className="mb-4">
-                    <label className="form-label text-muted">
-                      Email Address
-                    </label>
-
-                    <div className="form-control bg-light">
-                      {user.email}
-                    </div>
-                  </div>
-
-                  <div className="mb-4">
-                    <label className="form-label text-muted">
-                      Account Type
-                    </label>
-
-                    <div>
-                      <span
-                        className={`badge ${
-                          user.role === "admin"
-                            ? "bg-danger"
-                            : "bg-primary"
-                        }`}
-                      >
-                        {user.role === "admin"
-                          ? "Administrator"
-                          : "Customer"}
-                      </span>
-                    </div>
-                  </div>
-
-                  <hr />
-
-                  <div className="d-flex flex-wrap gap-2">
-
-                    <button
-                      className="btn btn-warning"
-                      onClick={() => {
-                        setEditing(true);
-                        setMessage("");
-                        setError("");
-                      }}
-                    >
-                      ✏️ Edit Profile
-                    </button>
-
-                    <Link
-                      to="/orders"
-                      className="btn btn-primary"
-                    >
-                      📦 My Orders
-                    </Link>
-
-                    <Link
-                      to="/books"
-                      className="btn btn-outline-primary"
-                    >
-                      📚 Browse Books
-                    </Link>
-
-                    {user.role === "admin" && (
-                      <Link
-                        to="/admin"
-                        className="btn btn-outline-warning"
-                      >
-                        ⚙️ Admin Dashboard
-                      </Link>
-                    )}
-
-                    <button
-                      className="btn btn-outline-danger ms-md-auto"
-                      onClick={handleLogout}
-                    >
-                      Logout
-                    </button>
-
-                  </div>
-                </>
-              )}
-
+            <div className="profile-role">
+              {roleName}
             </div>
           </div>
+
+          <div className="profile-card-body">
+            {message && (
+              <div className="profile-message success">
+                {message}
+              </div>
+            )}
+
+            {error && (
+              <div className="profile-message error">
+                {error}
+              </div>
+            )}
+
+            {editing ? (
+              <form onSubmit={handleUpdate}>
+                <div className="profile-section-title">
+                  <h3>Edit Your Information</h3>
+                  <p>Update your personal details below.</p>
+                </div>
+
+                <div className="profile-form-group">
+                  <label htmlFor="profile-name">Full Name</label>
+                  <input
+                    id="profile-name"
+                    type="text"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    placeholder="Enter your full name"
+                    required
+                  />
+                </div>
+
+                <div className="profile-form-group">
+                  <label htmlFor="profile-email">Email Address</label>
+                  <input
+                    id="profile-email"
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="Enter your email"
+                    required
+                  />
+                </div>
+
+                <div className="profile-actions">
+                  <button
+                    type="submit"
+                    className="profile-save-button"
+                    disabled={saving}
+                  >
+                    {saving ? "Saving..." : "✓ Save Changes"}
+                  </button>
+
+                  <button
+                    type="button"
+                    className="profile-cancel-button"
+                    onClick={() => {
+                      setEditing(false);
+                      setFormData({
+                        name: user.name,
+                        email: user.email,
+                      });
+                      setMessage("");
+                      setError("");
+                    }}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <>
+                <div className="profile-section-title">
+                  <h3>Personal Information</h3>
+                  <p>Your account details at a glance.</p>
+                </div>
+
+                <div className="profile-details">
+                  <div className="profile-detail-item">
+                    <span className="detail-icon">♙</span>
+                    <div>
+                      <label>Full Name</label>
+                      <p>{user.name}</p>
+                    </div>
+                  </div>
+
+                  <div className="profile-detail-item">
+                    <span className="detail-icon">✉</span>
+                    <div>
+                      <label>Email Address</label>
+                      <p>{user.email}</p>
+                    </div>
+                  </div>
+
+                  <div className="profile-detail-item">
+                    <span className="detail-icon">✦</span>
+                    <div>
+                      <label>Account Type</label>
+                      <p>{roleName}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="profile-actions">
+                  <button
+                    className="profile-edit-button"
+                    onClick={() => {
+                      setEditing(true);
+                      setMessage("");
+                      setError("");
+                    }}
+                  >
+                    ✎ Edit Profile
+                  </button>
+
+                  <Link to="/orders" className="profile-orders-button">
+                    My Orders →
+                  </Link>
+
+                  <Link to="/books" className="profile-browse-button">
+                    Browse Books →
+                  </Link>
+
+                  {user.role === "admin" && (
+                    <Link to="/admin" className="profile-admin-button">
+                      Admin Dashboard →
+                    </Link>
+                  )}
+
+                  {user.role === "vendor" && (
+                    <Link
+                      to="/vendor/dashboard"
+                      className="profile-admin-button"
+                    >
+                      Vendor Dashboard →
+                    </Link>
+                  )}
+
+                  <button
+                    className="profile-logout-button"
+                    onClick={handleLogout}
+                  >
+                    Logout
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
         </div>
+
+        <p className="profile-footer-note">
+          Made for readers, with love. ♡ BookVerse
+        </p>
       </div>
-    </div>
+    </section>
   );
 }
 

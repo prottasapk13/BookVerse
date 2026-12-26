@@ -1,0 +1,250 @@
+
+.reading-edit {
+  background: #f5efe6;
+  padding: 85px 0 100px;
+  color: #35251f;
+}
+
+.reading-edit-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 24px;
+  margin-bottom: 55px;
+}
+
+.reading-edit-label {
+  display: block;
+  color: #8b6257;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  margin-bottom: 15px;
+}
+
+.reading-edit-heading h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(42px, 6vw, 68px);
+  font-weight: 400;
+  letter-spacing: -2px;
+  margin: 0;
+}
+
+.reading-edit-heading h2 em {
+  color: #955b61;
+  font-weight: 400;
+}
+
+.reading-edit-heading p {
+  color: #786b61;
+  margin: 12px 0 0;
+  font-size: 15px;
+}
+
+.reading-edit-all {
+  color: #75464b;
+  text-decoration: none;
+  border-bottom: 1px solid #a77d78;
+  padding-bottom: 7px;
+  font-size: 13px;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.reading-edit-all:hover {
+  color: #35251f;
+}
+
+.reading-edit-all span {
+  margin-left: 8px;
+}
+
+.reading-edit-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 42px;
+  align-items: start;
+}
+
+.reading-book {
+  min-width: 0;
+}
+
+.reading-book-2 {
+  margin-top: 65px;
+}
+
+.reading-book-3 {
+  margin-top: 25px;
+}
+
+.reading-book-image {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 340px;
+  padding: 25px;
+  background: #e9dfd2;
+  overflow: hidden;
+  text-decoration: none;
+  transition: transform 0.3s ease;
+}
+
+.reading-book-2 .reading-book-image {
+  background: #e5d8d2;
+}
+
+.reading-book-3 .reading-book-image {
+  background: #dedfd1;
+}
+
+.reading-book-image:hover {
+  transform: translateY(-7px);
+}
+
+.reading-book-image img {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+  box-shadow: 8px 12px 22px rgba(48, 34, 27, 0.2);
+}
+
+.reading-book-number {
+  position: absolute;
+  top: 16px;
+  left: 17px;
+  color: #6d554b;
+  font-family: Georgia, serif;
+  font-size: 13px;
+}
+
+.reading-book-placeholder {
+  width: 180px;
+  height: 260px;
+  padding: 25px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #75464b;
+  color: #f5efe6;
+  text-align: center;
+  box-shadow: 8px 12px 22px rgba(48, 34, 27, 0.2);
+}
+
+.reading-book-placeholder span {
+  font-size: 9px;
+  letter-spacing: 3px;
+}
+
+.reading-book-placeholder strong {
+  font-family: Georgia, serif;
+  font-size: 23px;
+  font-weight: 400;
+}
+
+.reading-book-placeholder small {
+  font-size: 11px;
+}
+
+.reading-book-info {
+  padding: 20px 2px 0;
+}
+
+.reading-book-category {
+  color: #956c62;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.reading-book-info h3 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 23px;
+  font-weight: 400;
+  margin: 9px 0 5px;
+}
+
+.reading-book-info p {
+  color: #82746a;
+  font-size: 13px;
+  margin: 0;
+}
+
+.reading-book-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 18px;
+  padding-top: 13px;
+  border-top: 1px solid #ded3c7;
+}
+
+.reading-book-bottom strong {
+  color: #75464b;
+  font-size: 15px;
+}
+
+.reading-book-bottom a {
+  color: #49352e;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.reading-book-bottom a:hover {
+  color: #955b61;
+}
+
+.reading-book-bottom a span {
+  margin-left: 5px;
+}
+
+.reading-edit-message {
+  color: #786b61;
+  text-align: center;
+  padding: 40px 0;
+}
+
+@media (max-width: 767px) {
+  .reading-edit {
+    padding: 60px 0 70px;
+  }
+
+  .reading-edit-heading {
+    align-items: start;
+    flex-direction: column;
+    margin-bottom: 35px;
+  }
+
+  .reading-edit-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 28px 16px;
+  }
+
+  .reading-book-2,
+  .reading-book-3 {
+    margin-top: 0;
+  }
+
+  .reading-book-image {
+    height: 230px;
+    padding: 15px;
+  }
+
+  .reading-book-info h3 {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 420px) {
+  .reading-edit-grid {
+    grid-template-columns: 1fr;
+    gap: 35px;
+  }
+
+  .reading-book-image {
+    height: 320px;
+  }
+}

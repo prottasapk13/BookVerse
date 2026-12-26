@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import "./Wishlist.css";
 
 function Wishlist() {
   const [books, setBooks] = useState([]);
@@ -70,59 +71,80 @@ function Wishlist() {
 
   if (loading) {
     return (
-      <div className="container py-5 text-center">
-        <h3>Loading wishlist...</h3>
+      <div className="wishlist-page">
+        <div className="container py-5 text-center">
+          <h3>Loading wishlist...</h3>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="container py-5">
-      <h2 className="text-center mb-4">❤️ My Wishlist</h2>
+    <div className="wishlist-page">
+      <div className="container wishlist-container">
 
-      {error && (
-        <div className="alert alert-danger">{error}</div>
-      )}
-
-      {!error && books.length === 0 && (
-        <div className="text-center py-5">
-          <h5>Your wishlist is empty.</h5>
-          <Link to="/books" className="btn btn-primary mt-3">
-            Explore Books
-          </Link>
+        <div className="wishlist-header">
+          <span className="wishlist-eyebrow">YOUR PERSONAL COLLECTION</span>
+          <h2>My Wishlist</h2>
+          <p>All the books you love, gathered in one place.</p>
+          <div className="wishlist-count">
+            {books.length} {books.length === 1 ? "Book" : "Books"} Saved
+          </div>
         </div>
-      )}
 
-      <div className="row">
-        {books.map((book) => (
-          <div className="col-md-4 mb-4" key={book._id}>
-            <div className="card h-100 shadow-sm">
-              <img
-                src={book.image || "https://picsum.photos/300/400"}
-                className="card-img-top"
-                alt={book.title}
-                style={{ height: "300px", objectFit: "cover" }}
-              />
+        {error && (
+          <div className="alert alert-danger">{error}</div>
+        )}
 
-              <div className="card-body d-flex flex-column">
-                <h5>{book.title}</h5>
-                <p className="text-muted">
-                  by {book.author || "Unknown Author"}
-                </p>
-                <h5 className="text-primary mb-3">
-                  ৳{book.price ?? 0}
-                </h5>
+        {!error && books.length === 0 && (
+          <div className="wishlist-empty">
+            <div className="empty-icon">♡</div>
+            <h4>Your wishlist is waiting!</h4>
+            <p>You haven't saved any books yet. Discover your next favourite read.</p>
+            <Link to="/books" className="wishlist-explore-btn">
+              Explore Books
+            </Link>
+          </div>
+        )}
 
-                <button
-                  className="btn btn-outline-danger mt-auto"
-                  onClick={() => removeBook(book._id)}
-                >
-                  Remove from Wishlist
-                </button>
+        <div className="row g-4 wishlist-grid">
+          {books.map((book) => (
+            <div className="col-md-4 col-sm-6" key={book._id}>
+              <div className="wishlist-card">
+
+                <div className="wishlist-image-wrapper">
+                  <img
+                    src={book.image || "https://picsum.photos/300/400"}
+                    alt={book.title}
+                    className="wishlist-image"
+                  />
+                  <span className="wishlist-heart">♥</span>
+                </div>
+
+                <div className="wishlist-card-body">
+                  <h5>{book.title}</h5>
+
+                  <p className="wishlist-author">
+                    by {book.author || "Unknown Author"}
+                  </p>
+
+                  <div className="wishlist-price">
+                    ৳{book.price ?? 0}
+                  </div>
+
+                  <button
+                    className="wishlist-remove-btn"
+                    onClick={() => removeBook(book._id)}
+                  >
+                    Remove from Wishlist
+                  </button>
+                </div>
+
               </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
+
       </div>
     </div>
   );

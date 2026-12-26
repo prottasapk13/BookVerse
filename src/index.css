@@ -1,10 +1,26 @@
+
+/* ==============================
+   BOOKVERSE GLOBAL STYLES
+============================== */
+
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+html {
+  background-color: #FBF7F0;
+}
+
 body {
-  background: #f8f9fa;
+  min-height: 100vh;
+  background-color: #FBF7F0;
   font-family: Arial, sans-serif;
+  color: #34323A;
+}
+
+#root {
+  min-height: 100vh;
+  background-color: #FBF7F0;
 }

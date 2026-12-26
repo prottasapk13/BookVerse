@@ -1,0 +1,178 @@
+
+/* ==============================
+   BOOKVERSE REGISTER PAGE
+============================== */
+
+.register-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 35px 24px 85px;
+  background: #FBF7F0;
+}
+
+/* REGISTER CONTAINER */
+
+.register-container {
+  width: 100%;
+  max-width: 580px;
+  padding: 48px 55px;
+  background: #FFFFFF;
+  border: 1px solid #DCE5D9;
+  border-radius: 24px;
+  box-shadow: 0 15px 40px rgba(43, 73, 54, 0.09);
+}
+
+/* HEADING */
+
+.register-heading {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.register-heading h1 {
+  color: #285744;
+  font-size: 36px;
+  font-weight: 750;
+  margin-bottom: 12px;
+}
+
+.register-heading p {
+  color: #817B75;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* FORM */
+
+.register-form {
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+}
+
+.register-form label {
+  display: block;
+  margin-bottom: 9px;
+  color: #35483D;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.register-form input {
+  width: 100%;
+  padding: 16px 17px;
+  border: 1px solid #D9E0D7;
+  border-radius: 11px;
+  background: #FFFEFC;
+  color: #333344;
+  font-size: 15px;
+  outline: none;
+  transition: 0.2s ease;
+}
+
+.register-form input:focus {
+  border-color: #54866B;
+  box-shadow: 0 0 0 4px rgba(84, 134, 107, 0.13);
+}
+
+/* REGISTER BUTTON */
+
+.register-button {
+  width: 100%;
+  padding: 17px;
+  margin-top: 5px;
+  border: none;
+  border-radius: 11px;
+  background: #285744;
+  color: #FFFFFF;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.register-button:hover {
+  background: #1D4233;
+  transform: translateY(-2px);
+}
+
+/* LOGIN LINK */
+
+.register-login {
+  margin-top: 27px;
+  text-align: center;
+  color: #77716C;
+  font-size: 15px;
+}
+
+.register-login a {
+  color: #397052;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.register-login a:hover {
+  text-decoration: underline;
+}
+
+/* MESSAGE */
+
+.register-message {
+  padding: 13px 15px;
+  margin-bottom: 20px;
+  border-radius: 9px;
+  background: #EAF2E9;
+  color: #285744;
+  font-size: 14px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+  .register-container {
+    padding: 35px 24px;
+  }
+
+  .register-heading h1 {
+    font-size: 29px;
+  }
+}
+
+/* Register page highlights */
+
+.register-heading h1 {
+  color: #70466F;
+}
+
+.register-container {
+  border-color: #E5D8C0;
+}
+
+.register-form label {
+  color: #514071;
+}
+
+.register-form input:focus {
+  border-color: #B18A43;
+  box-shadow: 0 0 0 4px rgba(177, 138, 67, 0.15);
+}
+
+.register-button {
+  background: #70466F;
+  color: #FFFFFF;
+}
+
+.register-button:hover {
+  background: #583557;
+}
+
+.register-login a {
+  color: #A47732;
+}
+
+.register-message {
+  background: #F2E7CE;
+  color: #76551F;
+}

@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import "./AdminDashboard.css";
 
 const API = "https://bookverse-backend-hy7j.onrender.com/api";
 
@@ -589,7 +590,7 @@ const handleRejectVendor = async (id) => {
   // =====================================================
 
   return (
-    <div className="container py-5">
+    <div className="admin-dashboard container py-5">
 
       <h1 className="text-center mb-4">
         Admin Dashboard
@@ -1238,7 +1239,7 @@ const handleRejectVendor = async (id) => {
           MANAGE ORDERS
       ================================================= */}
 
-      <div className="card shadow-sm">
+      <div className="card shadow-sm manage-orders-card">
         <div className="card-body">
 
           <h3 className="mb-4">Manage Orders</h3>

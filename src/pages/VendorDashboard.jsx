@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import "./VendorDashboard.css";
 
 const API = "https://bookverse-backend-hy7j.onrender.com/api";
 
@@ -248,7 +249,7 @@ function VendorDashboard() {
 
   if (error && !summary) {
     return (
-      <div className="container py-5">
+      <div className="vendor-dashboard container py-5">
         <div className="alert alert-danger">{error}</div>
         <button className="btn btn-primary" onClick={loadDashboard}>
           Try Again
@@ -258,8 +259,8 @@ function VendorDashboard() {
   }
 
   return (
-    <div className="container py-5">
-      <div className="d-flex justify-content-between align-items-center flex-wrap mb-4">
+  <div className="vendor-dashboard container py-5">
+      <div className="vendor-header d-flex justify-content-between align-items-center flex-wrap">
         <div>
           <h2>Vendor Dashboard</h2>
           <p className="text-muted mb-0">

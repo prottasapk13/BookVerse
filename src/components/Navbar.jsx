@@ -1,11 +1,10 @@
-
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
+import "./Navbar.css";
 
 function Navbar() {
   const [user, setUser] = useState(null);
-
   const { cartCount } = useCart();
   const navigate = useNavigate();
 
@@ -45,74 +44,66 @@ function Navbar() {
   };
 
   return (
-    <nav className="navbar navbar-expand-lg navbar-dark bg-dark">
-      <div className="container">
-        <Link className="navbar-brand fw-bold" to="/">
-          📚 BookVerse
-        </Link>
+    <nav className="bookverse-navbar">
+      <div className="container navbar-inner">
 
-        <div className="ms-auto d-flex align-items-center flex-wrap gap-2">
+        <Link className="navbar-logo" to="/">
+  <span className="logo-icon">❧</span>
+  <span className="logo-book">Book</span>
+  <span className="logo-verse">Verse</span>
+  <span className="logo-dot">.</span>
+</Link>
 
-          <Link className="btn btn-outline-light" to="/">
+        <div className="navbar-links">
+          <Link className="nav-link-custom" to="/">
             Home
           </Link>
 
-          <Link className="btn btn-outline-light" to="/books">
+          <Link className="nav-link-custom" to="/books">
             Books
           </Link>
 
-          <Link className="btn btn-outline-light" to="/cart">
-            🛒 Cart
+          <Link className="nav-link-custom" to="/cart">
+            Cart
             {cartCount > 0 && (
-              <span className="badge bg-danger ms-1">
-                {cartCount}
-              </span>
+              <span className="nav-count">{cartCount}</span>
             )}
           </Link>
 
           {user ? (
             <>
-              <Link className="btn btn-outline-light" to="/wishlist">
-                ♡ Wishlist
+              <Link className="nav-link-custom" to="/wishlist">
+                Wishlist
               </Link>
 
-              <Link className="btn btn-outline-light" to="/profile">
-                👤 Profile
+              <Link className="nav-link-custom" to="/profile">
+                Profile
               </Link>
 
               {user.role === "customer" && (
-                <Link
-                  className="btn btn-outline-info"
-                  to="/become-vendor"
-                >
+                <Link className="nav-link-custom nav-role-link" to="/become-vendor">
                   Become a Vendor
                 </Link>
               )}
 
               {user.role === "vendor" && (
-                <Link
-                  className="btn btn-outline-success"
-                  to="/vendor/dashboard"
-                >
+                <Link className="nav-link-custom nav-role-link" to="/vendor/dashboard">
                   Vendor Dashboard
                 </Link>
               )}
 
               {user.role === "admin" && (
-                <Link
-                  className="btn btn-outline-warning"
-                  to="/admin"
-                >
-                  ⚙️ Admin
+                <Link className="nav-link-custom nav-role-link" to="/admin">
+                  Admin
                 </Link>
               )}
 
-              <span className="text-white">
+              <span className="navbar-greeting">
                 Hi, {user.name}
               </span>
 
               <button
-                className="btn btn-warning"
+                className="nav-login-button"
                 onClick={handleLogout}
               >
                 Logout
@@ -120,20 +111,20 @@ function Navbar() {
             </>
           ) : (
             <>
-              <Link className="btn btn-outline-light" to="/register">
+              <Link className="nav-link-custom" to="/register">
                 Register
               </Link>
 
-              <Link className="btn btn-warning" to="/login">
+              <Link className="nav-login-button" to="/login">
                 Login
               </Link>
             </>
           )}
-
         </div>
       </div>
     </nav>
   );
 }
+
 
 export default Navbar;

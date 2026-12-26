@@ -1,4 +1,7 @@
+
 import { useState } from "react";
+import { Link } from "react-router-dom";
+import "./Register.css";
 
 function Register() {
   const [formData, setFormData] = useState({
@@ -57,109 +60,81 @@ function Register() {
   };
 
   return (
-    <div className="container py-5">
-      <div className="row justify-content-center">
-        <div className="col-md-5">
+    <div className="register-page">
+      <div className="register-container">
 
-          <div className="card shadow-sm">
-            <div className="card-body p-4">
+        <div className="register-heading">
+          <h1>Create Your Account</h1>
+          <p>Join BookVerse and discover your next favourite book.</p>
+        </div>
 
-              <h2 className="text-center mb-4">
-                Create Your BookVerse Account
-              </h2>
+        {message && (
+          <div className="register-message">
+            {message}
+          </div>
+        )}
 
-              {message && (
-                <div className="alert alert-info">
-                  {message}
-                </div>
-              )}
+        <form onSubmit={handleSubmit} className="register-form">
 
-              <form onSubmit={handleSubmit}>
-
-                <div className="mb-3">
-                  <label className="form-label">
-                    Full Name
-                  </label>
-
-                  <input
-                    type="text"
-                    name="name"
-                    className="form-control"
-                    placeholder="Enter your name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-
-                <div className="mb-3">
-                  <label className="form-label">
-                    Email
-                  </label>
-
-                  <input
-                    type="email"
-                    name="email"
-                    className="form-control"
-                    placeholder="Enter your email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-
-                <div className="mb-3">
-                  <label className="form-label">
-                    Password
-                  </label>
-
-                  <input
-                    type="password"
-                    name="password"
-                    className="form-control"
-                    placeholder="Create a password"
-                    value={formData.password}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-
-                <div className="mb-3">
-                  <label className="form-label">
-                    Confirm Password
-                  </label>
-
-                  <input
-                    type="password"
-                    name="confirmPassword"
-                    className="form-control"
-                    placeholder="Confirm your password"
-                    value={formData.confirmPassword}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  className="btn btn-primary w-100"
-                >
-                  Register
-                </button>
-
-              </form>
-
-              <p className="text-center mt-3">
-                Already have an account?{" "}
-                <a href="/login">
-                  Login
-                </a>
-              </p>
-
-            </div>
+          <div>
+            <label>Full Name</label>
+            <input
+              type="text"
+              name="name"
+              placeholder="Enter your name"
+              value={formData.name}
+              onChange={handleChange}
+              required
+            />
           </div>
 
-        </div>
+          <div>
+            <label>Email Address</label>
+            <input
+              type="email"
+              name="email"
+              placeholder="Enter your email"
+              value={formData.email}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <div>
+            <label>Password</label>
+            <input
+              type="password"
+              name="password"
+              placeholder="Create a password"
+              value={formData.password}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <div>
+            <label>Confirm Password</label>
+            <input
+              type="password"
+              name="confirmPassword"
+              placeholder="Confirm your password"
+              value={formData.confirmPassword}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <button type="submit" className="register-button">
+            Create Account
+          </button>
+
+        </form>
+
+        <p className="register-login">
+          Already have an account?{" "}
+          <Link to="/login">Login</Link>
+        </p>
+
       </div>
     </div>
   );

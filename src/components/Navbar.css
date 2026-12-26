@@ -1,0 +1,251 @@
+
+/* ==============================
+   BOOKVERSE PASTEL NAVBAR
+============================== */
+
+.bookverse-navbar {
+  position: relative;
+  z-index: 1000;
+  background: #FFFCF8;
+  border-bottom: 2px solid #EEE8E2;
+  box-shadow: 0 5px 20px rgba(50, 45, 40, 0.06);
+}
+
+.navbar-inner {
+  min-height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+}
+
+/* ==============================
+   BOOKVERSE BRAND LOGO
+============================== */
+
+.navbar-logo {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: #34323A;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  text-decoration: none;
+  transition: transform 0.3s ease;
+}
+
+.navbar-logo:hover {
+  color: #34323A;
+  transform: translateY(-2px);
+}
+
+.logo-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  margin-right: 10px;
+  border-radius: 14px;
+  background: #E9DDF2;
+  color: #765F89;
+  font-size: 32px;
+  box-shadow: 0 4px 12px rgba(118, 95, 137, 0.15);
+}
+
+.navbar-logo .logo-book {
+  color: #34323A;
+  font-style: normal;
+}
+
+.navbar-logo .logo-verse {
+  color: #C46F83;
+  font-style: italic;
+}
+
+.navbar-logo .logo-dot {
+  color: #D5A849;
+  font-style: normal;
+  font-size: 42px;
+}
+
+/* ==============================
+   NAVIGATION
+============================== */
+
+.navbar-links {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.nav-link-custom {
+  display: inline-flex;
+  align-items: center;
+  padding: 11px 15px;
+  border-radius: 7px;
+  color: #45414A;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.25s ease;
+}
+
+/* Individual pastel colors */
+
+.navbar-links > a:nth-child(1) {
+  background: #F8E2D8;
+  color: #805B50;
+}
+
+.navbar-links > a:nth-child(2) {
+  background: #DCEBDD;
+  color: #52715A;
+}
+
+.navbar-links > a:nth-child(3) {
+  background: #F5EAC5;
+  color: #806B37;
+}
+
+.navbar-links > a:nth-child(4) {
+  background: #E9DDF2;
+  color: #765F89;
+}
+
+.navbar-links > a:nth-child(5) {
+  background: #F3DDE4;
+  color: #936477;
+}
+
+.nav-link-custom:hover {
+  filter: brightness(0.96);
+  transform: translateY(-3px);
+  box-shadow: 0 5px 12px rgba(50, 45, 40, 0.09);
+}
+
+/* ==============================
+   CART COUNT
+============================== */
+
+.nav-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  margin-left: 7px;
+  padding: 0 6px;
+  border-radius: 50px;
+  background: #D9A995;
+  color: #493B35;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ==============================
+   ROLE LINKS
+============================== */
+
+.nav-role-link {
+  background: #DDE8F0 !important;
+  color: #526D83 !important;
+}
+
+.nav-role-link:hover {
+  background: #C8DCEB !important;
+}
+
+/* ==============================
+   GREETING
+============================== */
+
+.navbar-greeting {
+  color: #625D65;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0 9px;
+}
+
+/* ==============================
+   LOGIN AND LOGOUT
+============================== */
+
+.nav-login-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 43px;
+  padding: 10px 23px;
+  border: 2px solid #A9C9C0;
+  border-radius: 7px;
+  background: #CFE5DC;
+  color: #3F665A;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.nav-login-button:hover {
+  background: #B5D6CA;
+  border-color: #B5D6CA;
+  color: #315449;
+  transform: translateY(-2px);
+}
+
+/* ==============================
+   RESPONSIVE DESIGN
+============================== */
+
+@media (max-width: 991px) {
+  .navbar-inner {
+    padding-top: 17px;
+    padding-bottom: 17px;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .navbar-links {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 576px) {
+  .navbar-logo {
+    font-size: 32px;
+  }
+
+  .logo-icon {
+    width: 42px;
+    height: 42px;
+    font-size: 29px;
+  }
+
+  .navbar-links {
+    gap: 6px;
+  }
+
+  .nav-link-custom {
+    padding: 9px 11px;
+    font-size: 14px;
+  }
+
+  .navbar-greeting {
+    width: 100%;
+    text-align: center;
+    padding: 8px 0;
+  }
+
+  .nav-login-button {
+    min-height: 39px;
+    padding: 8px 16px;
+    font-size: 13px;
+  }
+}
+

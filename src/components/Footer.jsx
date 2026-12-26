@@ -1,12 +1,33 @@
+import "./Footer.css";
+
 function Footer() {
   return (
-    <footer className="bg-dark text-white text-center py-4 mt-5">
+    <footer className="bookverse-footer">
       <div className="container">
-        <h5>📚 BookVerse</h5>
+        <div className="footer-main">
+          <div className="footer-brand">
+            <h2>Book<span>Verse.</span></h2>
+            <p>
+              Every book opens a door.
+              <br />
+              Find your next world with us.
+            </p>
+          </div>
 
-        <p className="mb-0">
-          © 2026 BookVerse. All Rights Reserved.
-        </p>
+          <div className="footer-message">
+            <span>YOUR NEXT CHAPTER</span>
+            <h3>
+              Stories stay with us.
+              <br />
+              <em>Make yours unforgettable.</em>
+            </h3>
+          </div>
+        </div>
+
+        <div className="footer-bottom">
+          <p>© 2026 BookVerse. All rights reserved.</p>
+          <p>Made for the love of reading. ✦</p>
+        </div>
       </div>
     </footer>
   );

@@ -1,0 +1,383 @@
+
+/* HERO SECTION */
+
+.art-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 85px 0 95px;
+  background: #FBF7F0;
+  color: #30252A;
+}
+
+.hero-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 35px;
+}
+
+/* LEFT CONTENT */
+
+.hero-content {
+  flex: 1;
+  max-width: 590px;
+  position: relative;
+  z-index: 2;
+}
+
+.hero-eyebrow {
+  display: inline-block;
+  margin-bottom: 25px;
+  padding: 10px 16px;
+  border-radius: 30px;
+  background: #F2E3DC;
+  color: #8C4D58;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+}
+
+.hero-title {
+  margin: 0 0 24px;
+  color: #35242C;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(3.5rem, 6vw, 5.6rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -3px;
+}
+
+.hero-title span {
+  color: #A64F61;
+  font-style: italic;
+}
+
+.hero-description {
+  max-width: 450px;
+  margin-bottom: 30px;
+  color: #766A6A;
+  font-size: 16px;
+  line-height: 1.9;
+}
+
+/* SEARCH BAR */
+
+.hero-search {
+  display: flex;
+  align-items: center;
+  max-width: 510px;
+  min-height: 66px;
+  padding: 7px 8px 7px 18px;
+  background: #FFFFFF;
+  border: 1px solid #EDE2DA;
+  border-radius: 12px;
+  box-shadow: 0 12px 35px rgba(74, 45, 51, 0.08);
+}
+
+.search-icon {
+  margin-right: 12px;
+  color: #A64F61;
+  font-size: 28px;
+}
+
+.hero-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #35242C;
+  font-size: 14px;
+}
+
+.hero-search input::placeholder {
+  color: #B5A9A4;
+}
+
+.hero-search button {
+  padding: 14px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #873F53;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.hero-search button:hover {
+  background: #612C3D;
+  transform: translateY(-2px);
+}
+
+/* EXPLORE BUTTON */
+
+.hero-explore {
+  margin-top: 22px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #873F53;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hero-explore span {
+  margin-left: 8px;
+}
+
+/* RIGHT VISUAL */
+
+.hero-visual {
+  position: relative;
+  flex: 1;
+  max-width: 540px;
+  height: 475px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-visual-circle {
+  position: absolute;
+  width: 390px;
+  height: 390px;
+  border-radius: 50%;
+  background: #F0DFD1;
+  top: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* BOOK COVERS */
+
+.hero-book {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 155px;
+  height: 235px;
+  padding: 16px 10px;
+  border-radius: 3px 9px 9px 3px;
+  box-shadow:
+    8px 15px 25px rgba(48, 31, 35, 0.2),
+    inset 5px 0 7px rgba(0, 0, 0, 0.13);
+  text-align: center;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.hero-book::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 0;
+  height: 100%;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.hero-book-one {
+  left: 30px;
+  top: 120px;
+  z-index: 1;
+  background: #C98278;
+  color: #FFF8EC;
+  transform: rotate(-13deg);
+}
+
+.hero-book-two {
+  top: 75px;
+  left: 50%;
+  z-index: 3;
+  background: #647D68;
+  color: #FFF8E9;
+  transform: translateX(-50%) rotate(3deg);
+}
+
+.hero-book-three {
+  right: 25px;
+  top: 145px;
+  z-index: 2;
+  background: #D7B96D;
+  color: #4D3832;
+  transform: rotate(12deg);
+}
+
+.cover-small {
+  font-family: Arial, sans-serif;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.hero-book strong {
+  margin-top: 12px;
+  font-size: 23px;
+  line-height: 1.15;
+}
+
+.cover-decoration {
+  margin-top: 15px;
+  font-size: 43px;
+}
+
+.hero-book small {
+  margin-top: 14px;
+  font-family: Arial, sans-serif;
+  font-size: 7px;
+  letter-spacing: 1px;
+}
+
+/* FLOATING DETAILS */
+
+.hero-floating-note {
+  position: absolute;
+  z-index: 4;
+  top: 25px;
+  right: 0;
+  padding: 13px 18px;
+  border-radius: 30px;
+  background: #FFFFFF;
+  color: #73534F;
+  box-shadow: 0 8px 25px rgba(48, 31, 35, 0.1);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.hero-floating-note span {
+  margin-right: 7px;
+  color: #C98278;
+}
+
+.hero-sticker {
+  position: absolute;
+  z-index: 4;
+  right: 0;
+  bottom: 18px;
+  width: 100px;
+  height: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #873F53;
+  color: #FFFFFF;
+  text-align: center;
+  transform: rotate(10deg);
+  box-shadow: 0 8px 20px rgba(48, 31, 35, 0.15);
+}
+
+.hero-sticker span {
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.hero-sticker strong {
+  font-family: Georgia, serif;
+  font-size: 21px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 991px) {
+  .art-hero {
+    padding: 65px 0 75px;
+  }
+
+  .hero-container {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .hero-content {
+    max-width: 650px;
+  }
+
+  .hero-visual {
+    align-self: center;
+    width: 100%;
+    margin-top: 25px;
+  }
+}
+
+@media (max-width: 576px) {
+  .art-hero {
+    padding: 50px 0 60px;
+  }
+
+  .hero-title {
+    font-size: 3.3rem;
+    letter-spacing: -2px;
+  }
+
+  .hero-description {
+    font-size: 14px;
+  }
+
+  .hero-search {
+    min-height: 58px;
+    padding-left: 10px;
+  }
+
+  .hero-search input {
+    font-size: 11px;
+  }
+
+  .hero-search button {
+    padding: 12px 10px;
+    font-size: 11px;
+  }
+
+  .hero-visual {
+    height: 370px;
+    transform: scale(0.85);
+    transform-origin: top center;
+    margin-bottom: -45px;
+  }
+
+  .hero-visual-circle {
+    width: 300px;
+    height: 300px;
+  }
+
+  .hero-book {
+    width: 115px;
+    height: 180px;
+  }
+
+  .hero-book strong {
+    font-size: 17px;
+  }
+
+  .hero-book-one {
+    left: 5px;
+    top: 105px;
+  }
+
+  .hero-book-two {
+    top: 75px;
+  }
+
+  .hero-book-three {
+    right: 5px;
+    top: 120px;
+  }
+
+  .hero-floating-note {
+    right: 0;
+    top: 10px;
+    font-size: 10px;
+  }
+
+  .hero-sticker {
+    right: 0;
+    bottom: 0;
+    width: 80px;
+    height: 80px;
+  }
+}

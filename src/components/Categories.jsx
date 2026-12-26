@@ -1,8 +1,12 @@
+
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import "./Categories.css";
 
 function Categories() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
 
   useEffect(() => {
     fetch("https://bookverse-backend-hy7j.onrender.com/api/admin/public-categories")
@@ -12,39 +16,67 @@ function Categories() {
         }
         return response.json();
       })
-      .then((data) => {
-        setCategories(data);
-      })
+      .then((data) => setCategories(data))
       .catch((error) => {
-        console.error("Error loading categories:", error);
+        console.error("CATEGORY ERROR:", error);
       })
-      .finally(() => {
-        setLoading(false);
-      });
+      .finally(() => setLoading(false));
   }, []);
 
   return (
-    <section className="container py-5">
-      <h2 className="text-center mb-4">Browse Categories</h2>
+    <section className="categories-section">
+      <div className="container">
+        <div className="categories-heading">
+          <span className="categories-eyebrow">
+            EXPLORE THE COLLECTION
+          </span>
 
-      {loading ? (
-        <p className="text-center">Loading categories...</p>
-      ) : (
-        <div className="row g-3">
-          {categories.map((category) => (
-            <div className="col-6 col-md-4 col-lg-3" key={category}>
-              <div className="card h-100 shadow-sm">
-                <div className="card-body text-center">
-                  <h5 className="card-title">{category}</h5>
-                </div>
-              </div>
-            </div>
-          ))}
+          <h2>
+            Find your <span>kind of story.</span>
+          </h2>
+
+          <p>
+            Every genre opens a different world. Find the one that speaks to you.
+          </p>
         </div>
-      )}
+
+        {loading ? (
+          <p className="categories-loading">
+            Finding your shelves...
+          </p>
+        ) : categories.length === 0 ? (
+          <p className="categories-loading">
+            No categories available yet.
+          </p>
+        ) : (
+          <div className="categories-simple-grid">
+            {categories.map((category, index) => (
+              <button
+                type="button"
+                className="category-simple-item"
+                key={category}
+                onClick={() =>
+                  navigate(
+                    `/books?category=${encodeURIComponent(category)}`
+                  )
+                }
+              >
+                <span className="category-simple-number">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+
+                <span className="category-simple-name">
+                  {category}
+                </span>
+
+                <span className="category-simple-arrow">↗</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
     </section>
   );
 }
 
 export default Categories;
-

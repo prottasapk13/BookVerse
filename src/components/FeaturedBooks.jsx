@@ -1,123 +1,121 @@
+
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import "./FeaturedBooks.css";
+
+const API = "https://bookverse-backend-hy7j.onrender.com/api";
 
 function FeaturedBooks() {
   const [books, setBooks] = useState([]);
-  const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchBooks = async () => {
       try {
-        const response = await fetch(
-          "https://bookverse-backend-hy7j.onrender.com/api/books"
-        );
+        const response = await fetch(`${API}/books`);
 
         if (!response.ok) {
-          throw new Error("Failed to fetch books");
+          throw new Error("Failed to load books");
         }
 
         const data = await response.json();
-
-        setBooks(data);
+        setBooks(data.slice(0, 3));
       } catch (error) {
         console.error("FEATURED BOOKS ERROR:", error);
+      } finally {
+        setLoading(false);
       }
     };
 
     fetchBooks();
   }, []);
 
-  const filteredBooks = books.filter((book) => {
-    const title = book.title || "";
-    const author = book.author || "";
-
-    return (
-      title.toLowerCase().includes(search.toLowerCase()) ||
-      author.toLowerCase().includes(search.toLowerCase())
-    );
-  });
-
   return (
-    <section className="container my-5">
+    <section className="reading-edit">
+      <div className="container">
+        <div className="reading-edit-heading">
+          <div>
+            <span className="reading-edit-label">
+              THE BOOKVERSE SELECTION
+            </span>
 
-      <h2 className="text-center mb-4">
-        Featured Books
-      </h2>
+            <h2>
+              The reading <em>edit.</em>
+            </h2>
 
-      {/* Search */}
-      <div className="row justify-content-center mb-4">
-        <div className="col-md-7">
-          <div className="input-group">
-            <input
-              type="text"
-              className="form-control"
-              placeholder="Search books by title or author..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-
-            <button className="btn btn-primary">
-              Search
-            </button>
+            <p>
+              A few stories worth making room for.
+            </p>
           </div>
+
+          <Link to="/books" className="reading-edit-all">
+            Explore all books <span>↗</span>
+          </Link>
         </div>
-      </div>
 
-      <div className="row">
-
-        {filteredBooks.length === 0 ? (
-          <div className="text-center">
-            <p>No books found.</p>
-          </div>
+        {loading ? (
+          <p className="reading-edit-message">
+            Finding something good to read...
+          </p>
+        ) : books.length === 0 ? (
+          <p className="reading-edit-message">
+            No books available right now.
+          </p>
         ) : (
-          filteredBooks.slice(0, 3).map((book) => (
-            <div
-              className="col-md-4 mb-4"
-              key={book._id}
-            >
-              <div className="card h-100 shadow-sm">
+          <div className="reading-edit-grid">
+            {books.map((book, index) => (
+              <article
+                className={`reading-book reading-book-${index + 1}`}
+                key={book._id}
+              >
+                <Link
+                  to={`/books?search=${encodeURIComponent(book.title || "")}`}
+                  className="reading-book-image"
+                  aria-label={`Explore ${book.title || "this book"}`}
+                >
+                  {book.image ? (
+                    <img
+                      src={book.image}
+                      alt={book.title || "Book cover"}
+                    />
+                  ) : (
+                    <div className="reading-book-placeholder">
+                      <span>BOOKVERSE</span>
+                      <strong>{book.title || "A good story"}</strong>
+                      <small>{book.author || "A new discovery"}</small>
+                    </div>
+                  )}
 
-                <img
-                  src={
-                    book.image ||
-                    "https://picsum.photos/300/400"
-                  }
-                  className="card-img-top"
-                  alt={book.title || "Book"}
-                  style={{
-                    height: "350px",
-                    objectFit: "cover",
-                  }}
-                />
+                  <span className="reading-book-number">
+                    0{index + 1}
+                  </span>
+                </Link>
 
-                <div className="card-body">
+                <div className="reading-book-info">
+                  <span className="reading-book-category">
+                    {book.category || "DISCOVER"}
+                  </span>
 
-                  <h5 className="card-title">
-                    {book.title || "Untitled Book"}
-                  </h5>
+                  <h3>{book.title || "Untitled Book"}</h3>
 
-                  <p className="text-muted">
+                  <p>
                     by {book.author || "Unknown Author"}
                   </p>
 
-                  <p className="card-text">
-                    {book.description ||
-                      "No description available."}
-                  </p>
+                  <div className="reading-book-bottom">
+                    <strong>৳{book.price ?? 0}</strong>
 
-                  <p className="fw-bold text-primary">
-                    ৳{book.price ?? 0}
-                  </p>
-
-                  <button className="btn btn-primary">
-                    View Details
-                  </button>
-
+                    <Link
+                      to={`/books?search=${encodeURIComponent(book.title || "")}`}
+                    >
+                      Discover <span>↗</span>
+                    </Link>
+                  </div>
                 </div>
-              </div>
-            </div>
-          ))
+              </article>
+            ))}
+          </div>
         )}
-
       </div>
     </section>
   );

@@ -1,0 +1,419 @@
+
+/* =========================================
+   BOOKVERSE VENDOR DASHBOARD
+   MATCHING ADMIN DASHBOARD THEME
+========================================= */
+
+.vendor-dashboard {
+  max-width: 1450px;
+  padding-top: 55px !important;
+  padding-bottom: 85px !important;
+  color: #34323A;
+}
+
+/* PAGE HEADER */
+
+.vendor-dashboard .vendor-header {
+  background: #FFFFFF;
+  border: 1.5px solid #C49A52;
+  border-left: 5px solid #70466F;
+  border-radius: 17px;
+  padding: 28px 30px;
+  margin-bottom: 35px;
+  box-shadow: 0 6px 20px rgba(73, 52, 79, 0.06);
+}
+
+.vendor-dashboard .vendor-header h2 {
+  color: #49344F;
+  font-size: 30px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.vendor-dashboard .vendor-header p {
+  color: #777078;
+  font-size: 15px;
+  margin-bottom: 0;
+}
+
+.vendor-dashboard .vendor-header .btn {
+  border: 1px solid #70466F;
+  color: #70466F;
+  background: #FFFFFF;
+  border-radius: 9px;
+  font-weight: 650;
+  padding: 10px 18px;
+}
+
+.vendor-dashboard .vendor-header .btn:hover {
+  background: #70466F;
+  color: #FFFFFF;
+}
+
+/* GENERAL CARDS */
+
+.vendor-dashboard .card {
+  background: #FFFFFF;
+  border: 1.5px solid #C49A52;
+  border-top: 4px solid #C49A52;
+  border-radius: 17px;
+  box-shadow: 0 6px 20px rgba(73, 52, 79, 0.06);
+  margin-bottom: 30px;
+}
+
+.vendor-dashboard .card-body {
+  padding: 27px;
+}
+
+/* SECTION HEADINGS */
+
+.vendor-dashboard h4 {
+  color: #49344F;
+  font-size: 23px;
+  font-weight: 800;
+  margin-bottom: 22px;
+}
+
+.vendor-dashboard .vendor-section-title {
+  color: #49344F;
+  font-size: 23px;
+  font-weight: 800;
+  margin-bottom: 22px !important;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #EEE6DA;
+}
+
+/* SALES OVERVIEW */
+
+.vendor-dashboard .sales-card {
+  border: 1.5px solid #C49A52 !important;
+  border-top: 4px solid #C49A52 !important;
+  border-radius: 15px !important;
+  background: #FFFFFF;
+  box-shadow: 0 5px 18px rgba(73, 52, 79, 0.06) !important;
+  transition: 0.2s ease;
+}
+
+.vendor-dashboard .sales-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 23px rgba(73, 52, 79, 0.11) !important;
+}
+
+.vendor-dashboard .sales-card .card-body {
+  padding: 25px;
+}
+
+.vendor-dashboard .sales-card p {
+  color: #777078;
+  font-size: 14px;
+  font-weight: 650;
+  margin-bottom: 12px;
+}
+
+.vendor-dashboard .sales-card h4 {
+  color: #49344F;
+  font-size: 26px;
+  font-weight: 800;
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ADD / EDIT BOOK FORM */
+
+.vendor-dashboard .vendor-book-form {
+  border: 1.5px solid #C49A52 !important;
+  border-top: 4px solid #70466F !important;
+  border-radius: 17px !important;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(73, 52, 79, 0.07) !important;
+}
+
+.vendor-dashboard .vendor-book-form .card-header {
+  background: #F0E9F1 !important;
+  color: #49344F;
+  padding: 21px 25px;
+  border-bottom: 1px solid #D9C9DC;
+}
+
+.vendor-dashboard .vendor-book-form .card-header h4 {
+  color: #49344F;
+  font-size: 21px;
+  font-weight: 800;
+  margin-bottom: 0;
+}
+
+.vendor-dashboard .vendor-book-form .card-body {
+  padding: 30px;
+  background: #FFFFFF;
+}
+
+/* FORM LABELS */
+
+.vendor-dashboard .form-label {
+  color: #49344F;
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 9px;
+}
+
+/* FORM INPUTS */
+
+.vendor-dashboard .form-control,
+.vendor-dashboard .form-select {
+  min-height: 44px;
+  border: 1px solid #DED8D0;
+  border-radius: 9px;
+  background: #FFFEFC;
+  padding: 11px 13px;
+  color: #34323A;
+  box-shadow: none;
+  transition: 0.2s ease;
+}
+
+.vendor-dashboard textarea.form-control {
+  min-height: 110px;
+}
+
+.vendor-dashboard .form-control:focus,
+.vendor-dashboard .form-select:focus {
+  border-color: #95729A;
+  box-shadow: 0 0 0 3px rgba(112, 70, 111, 0.11);
+}
+
+/* BUTTONS */
+
+.vendor-dashboard .btn {
+  border-radius: 9px;
+  font-weight: 650;
+  padding: 9px 16px;
+  transition: 0.2s ease;
+}
+
+.vendor-dashboard .btn:hover {
+  transform: translateY(-2px);
+}
+
+/* PRIMARY BUTTON */
+
+.vendor-dashboard .btn-primary {
+  background: #70466F;
+  border-color: #70466F;
+  color: #FFFFFF;
+}
+
+.vendor-dashboard .btn-primary:hover {
+  background: #583557;
+  border-color: #583557;
+}
+
+/* EDIT BUTTON */
+
+.vendor-dashboard .btn-warning {
+  background: #E6BD69;
+  border-color: #D5A94E;
+  color: #493719;
+}
+
+/* DELETE BUTTON */
+
+.vendor-dashboard .btn-danger {
+  background: #A94F50;
+  border-color: #A94F50;
+  color: #FFFFFF;
+}
+
+/* CANCEL BUTTON */
+
+.vendor-dashboard .btn-secondary {
+  background: #EEE9EF;
+  border-color: #D8CEDB;
+  color: #514458;
+}
+
+/* TABLE CONTAINER */
+
+.vendor-dashboard .vendor-table {
+  background: #FFFFFF;
+  border: 1.5px solid #C49A52;
+  border-radius: 15px;
+  padding: 12px;
+  box-shadow: 0 6px 18px rgba(73, 52, 79, 0.05);
+}
+
+.vendor-dashboard .vendor-table .table {
+  margin-bottom: 0;
+  vertical-align: middle;
+}
+
+/* TABLE HEADER */
+
+.vendor-dashboard .table thead th {
+  background: #F0E9F1;
+  color: #49344F;
+  border: none;
+  border-bottom: 2px solid #D9C9DC;
+  padding: 15px 13px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+/* TABLE BODY */
+
+.vendor-dashboard .table tbody td {
+  padding: 14px 13px;
+  border-color: #EEE6DA;
+  color: #514B50;
+  vertical-align: middle;
+}
+
+.vendor-dashboard .table tbody tr:hover {
+  background: #FBF7F0;
+}
+
+/* MY BOOKS HEADING */
+
+.vendor-dashboard .my-books-title {
+  color: #70466F;
+  border-left: 5px solid #70466F;
+  padding: 10px 15px;
+  background: #F0E9F1;
+  border-radius: 7px;
+}
+
+/* MY ORDERS HEADING */
+
+.vendor-dashboard .my-orders-title {
+  color: #397B78;
+  border-left: 5px solid #397B78;
+  padding: 10px 15px;
+  background: #E8F1EF;
+  border-radius: 7px;
+}
+
+/* ORDER CARDS */
+
+.vendor-dashboard .vendor-order-card {
+  border: 1.5px solid #C49A52 !important;
+  border-top: 4px solid #397B78 !important;
+  border-radius: 15px !important;
+  overflow: hidden;
+  background: #FFFFFF;
+  box-shadow: 0 6px 18px rgba(73, 52, 79, 0.06) !important;
+  margin-bottom: 22px !important;
+}
+
+.vendor-dashboard .vendor-order-card .card-header {
+  background: #E8F1EF;
+  color: #315B55;
+  border-bottom: 1px solid #D2E3DC;
+  padding: 18px 22px;
+  line-height: 1.9;
+}
+
+.vendor-dashboard .vendor-order-card .card-body {
+  padding: 22px;
+}
+
+/* ORDER ITEMS */
+
+.vendor-dashboard .vendor-order-item {
+  background: #FBF7F0;
+  border: 1px solid #E8DFD2 !important;
+  border-left: 4px solid #B58A42 !important;
+  border-radius: 11px;
+  padding: 18px !important;
+  margin-bottom: 13px !important;
+}
+
+.vendor-dashboard .vendor-order-item h6 {
+  color: #49344F;
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.vendor-dashboard .vendor-order-item p {
+  color: #6F6671;
+  font-size: 14px;
+}
+
+/* STATUS BADGES */
+
+.vendor-dashboard .badge {
+  border-radius: 20px;
+  padding: 7px 12px;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.vendor-dashboard .bg-primary {
+  background: #70466F !important;
+}
+
+.vendor-dashboard .bg-success {
+  background: #397B55 !important;
+}
+
+/* ORDER ACTION BUTTON */
+
+.vendor-dashboard .vendor-order-item .btn-success {
+  background: #397B55;
+  border-color: #397B55;
+  color: #FFFFFF;
+  padding: 9px 16px;
+}
+
+.vendor-dashboard .vendor-order-item .btn-success:hover {
+  background: #28633F;
+}
+
+/* ALERTS */
+
+.vendor-dashboard .alert {
+  border-radius: 11px;
+  padding: 16px 20px;
+  border: 1px solid transparent;
+}
+
+/* EMPTY STATES */
+
+.vendor-dashboard .alert-info {
+  background: #EDF3F8;
+  border-color: #D5E2ED;
+  color: #426B96;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+  .vendor-dashboard {
+    padding: 30px 15px !important;
+  }
+
+  .vendor-dashboard .vendor-header {
+    padding: 22px;
+  }
+
+  .vendor-dashboard .vendor-header h2 {
+    font-size: 25px;
+  }
+
+  .vendor-dashboard .card-body {
+    padding: 20px;
+  }
+
+  .vendor-dashboard .vendor-book-form .card-body {
+    padding: 20px;
+  }
+
+  .vendor-dashboard .vendor-table {
+    overflow-x: auto;
+  }
+
+  .vendor-dashboard .vendor-table .table {
+    min-width: 600px;
+  }
+
+  .vendor-dashboard .sales-card h4 {
+    font-size: 22px;
+  }
+}
