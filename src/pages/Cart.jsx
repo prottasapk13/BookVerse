@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
+import "./Cart.css";
 
 function Cart() {
   const {
@@ -165,73 +166,88 @@ function Cart() {
 
   if (cart.length === 0) {
     return (
-      <div className="container py-5 text-center">
-        <h1 className="mb-4">Shopping Cart</h1>
+      <div className="cart-page">
+        <div className="container cart-empty-container">
+          <div className="cart-empty-card">
+            <div className="cart-empty-icon">🛒</div>
+            <span className="cart-eyebrow">BOOKVERSE COLLECTION</span>
+            <h1>Your Shopping Cart</h1>
+            <p>Your cart is currently empty. Discover your next favourite book!</p>
 
-        <div className="alert alert-info">
-          Your cart is currently empty.
+            <Link to="/books" className="cart-browse-btn">
+              Explore Books
+            </Link>
+          </div>
         </div>
-
-        <Link to="/books" className="btn btn-primary">
-          Browse Books
-        </Link>
       </div>
     );
   }
 
   return (
-    <div className="container py-5">
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <h1>Shopping Cart</h1>
+    <div className="cart-page">
+      <div className="container cart-container">
 
-        <button
-          className="btn btn-outline-danger"
-          onClick={clearCart}
-        >
-          Clear Cart
-        </button>
-      </div>
+        {/* PAGE HEADER */}
+        <div className="cart-header">
+          <div>
+            <span className="cart-eyebrow">YOUR BOOK COLLECTION</span>
+            <h1>Shopping Cart</h1>
+            <p>Review your selected books before checkout.</p>
+          </div>
 
-      {message && (
-        <div className="alert alert-info">
-          {message}
+          <button
+            className="cart-clear-btn"
+            onClick={clearCart}
+          >
+            Clear Cart
+          </button>
         </div>
-      )}
 
-      <div className="row">
-        <div className="col-md-8">
-          {cart.map((item) => (
-            <div className="card mb-3 shadow-sm" key={item._id}>
-              <div className="card-body">
-                <div className="row align-items-center">
-                  <div className="col-md-2">
+        {/* MESSAGE */}
+        {message && (
+          <div className="cart-message">
+            {message}
+          </div>
+        )}
+
+        <div className="row g-4">
+
+          {/* CART ITEMS */}
+          <div className="col-lg-8">
+            <div className="cart-items-section">
+
+              <div className="cart-section-heading">
+                <h3>Your Selected Books</h3>
+                <span>
+                  {cart.reduce(
+                    (sum, item) => sum + item.quantity,
+                    0
+                  )} items
+                </span>
+              </div>
+
+              {cart.map((item) => (
+                <div className="cart-book-card" key={item._id}>
+                  <div className="cart-book-image">
                     <img
                       src={
                         item.image ||
                         "https://picsum.photos/100/130"
                       }
                       alt={item.title}
-                      className="img-fluid rounded"
-                      style={{
-                        height: "120px",
-                        width: "90px",
-                        objectFit: "cover",
-                      }}
                     />
                   </div>
 
-                  <div className="col-md-4">
-                    <h5>{item.title}</h5>
-                    <p className="text-muted mb-1">
-                      {item.author}
-                    </p>
+                  <div className="cart-book-details">
+                    <h4>{item.title}</h4>
+                    <p>{item.author}</p>
                     <strong>৳{item.price}</strong>
                   </div>
 
-                  <div className="col-md-3">
-                    <div className="input-group">
+                  <div className="cart-quantity">
+                    <span>Quantity</span>
+                    <div className="quantity-control">
                       <button
-                        className="btn btn-outline-secondary"
                         onClick={() =>
                           updateQuantity(
                             item._id,
@@ -242,12 +258,9 @@ function Cart() {
                         −
                       </button>
 
-                      <span className="input-group-text">
-                        {item.quantity}
-                      </span>
+                      <span>{item.quantity}</span>
 
                       <button
-                        className="btn btn-outline-secondary"
                         onClick={() =>
                           updateQuantity(
                             item._id,
@@ -260,183 +273,180 @@ function Cart() {
                     </div>
                   </div>
 
-                  <div className="col-md-2">
+                  <div className="cart-item-total">
+                    <span>Subtotal</span>
                     <strong>
-                      ৳{(item.price || 0) * item.quantity}
+                      ৳{((item.price || 0) * item.quantity).toFixed(2)}
                     </strong>
                   </div>
 
-                  <div className="col-md-1">
-                    <button
-                      className="btn btn-sm btn-outline-danger"
-                      onClick={() => removeFromCart(item._id)}
-                    >
-                      ×
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="col-md-4">
-          <div className="card shadow-sm">
-            <div className="card-body">
-              <h4 className="mb-4">Order Summary</h4>
-
-              <div className="d-flex justify-content-between mb-3">
-                <span>Items</span>
-                <span>
-                  {cart.reduce(
-                    (sum, item) => sum + item.quantity,
-                    0
-                  )}
-                </span>
-              </div>
-
-              <div className="d-flex justify-content-between mb-3">
-                <span>Subtotal</span>
-                <span>৳{total.toFixed(2)}</span>
-              </div>
-
-              <hr />
-
-              <h5>Coupon Code</h5>
-
-              {!appliedCoupon ? (
-                <>
-                  <div className="input-group mb-3">
-                    <input
-                      type="text"
-                      className="form-control"
-                      placeholder="Enter coupon code"
-                      value={couponCode}
-                      onChange={(e) =>
-                        setCouponCode(e.target.value.toUpperCase())
-                      }
-                    />
-
-                    <button
-                      className="btn btn-outline-primary"
-                      type="button"
-                      onClick={applyCoupon}
-                      disabled={checkingCoupon}
-                    >
-                      {checkingCoupon ? "Checking..." : "Apply"}
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <div className="alert alert-success">
-                  <strong>{appliedCoupon.code}</strong> applied!
-
                   <button
-                    className="btn btn-sm btn-outline-danger ms-2"
-                    onClick={removeCoupon}
+                    className="cart-remove-btn"
+                    onClick={() => removeFromCart(item._id)}
+                    aria-label={`Remove ${item.title}`}
+                    title="Remove book"
                   >
-                    Remove
+                    ×
                   </button>
                 </div>
-              )}
+              ))}
 
-              {appliedCoupon && (
-                <div className="d-flex justify-content-between mb-3 text-success">
-                  <span>Discount</span>
-                  <span>
-                    -৳{appliedCoupon.discount.toFixed(2)}
-                  </span>
-                </div>
-              )}
-
-              <hr />
-
-              <div className="d-flex justify-content-between mb-4">
-                <strong>Final Total</strong>
-                <strong className="text-primary">
-                  ৳{finalTotal.toFixed(2)}
-                </strong>
-              </div>
-
-              <hr />
-
-              <h5 className="mb-3">Delivery Information</h5>
-
-              <form onSubmit={handleCheckout}>
-                <div className="mb-3">
-                  <label className="form-label">
-                    Phone Number
-                  </label>
-
-                  <input
-                    type="tel"
-                    className="form-control"
-                    placeholder="01XXXXXXXXX"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    pattern="[0-9]{11}"
-                    maxLength="11"
-                    required
-                  />
-                </div>
-
-                <div className="mb-3">
-                  <label className="form-label">
-                    Street Address
-                  </label>
-
-                  <textarea
-                    className="form-control"
-                    rows="2"
-                    placeholder="House, road, area"
-                    value={address}
-                    onChange={(e) => setAddress(e.target.value)}
-                    required
-                  />
-                </div>
-
-                <div className="mb-3">
-                  <label className="form-label">City</label>
-
-                  <input
-                    type="text"
-                    className="form-control"
-                    placeholder="Your city"
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    required
-                  />
-                </div>
-
-                <div className="mb-3">
-                  <label className="form-label">Postcode</label>
-
-                  <input
-                    type="text"
-                    className="form-control"
-                    placeholder="Your postcode"
-                    value={postcode}
-                    onChange={(e) => setPostcode(e.target.value)}
-                    required
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  className="btn btn-success w-100 mt-3"
-                  disabled={placingOrder}
-                >
-                  {placingOrder
-                    ? "Connecting to Payment..."
-                    : "Pay with SSLCommerz"}
-                </button>
-              </form>
-
-              <p className="text-muted small mt-3 mb-0">
-                You will be redirected to the secure payment gateway.
-              </p>
+              <Link to="/books" className="cart-continue-link">
+                ← Continue Shopping
+              </Link>
             </div>
           </div>
+
+          {/* ORDER SUMMARY */}
+          <div className="col-lg-4">
+            <div className="cart-summary-card">
+
+              <div className="cart-summary-header">
+                <span>BOOKVERSE CHECKOUT</span>
+                <h3>Order Summary</h3>
+              </div>
+
+              <div className="cart-summary-body">
+
+                <div className="cart-summary-row">
+                  <span>Total Items</span>
+                  <strong>
+                    {cart.reduce(
+                      (sum, item) => sum + item.quantity,
+                      0
+                    )}
+                  </strong>
+                </div>
+
+                <div className="cart-summary-row">
+                  <span>Subtotal</span>
+                  <strong>৳{total.toFixed(2)}</strong>
+                </div>
+
+                <div className="cart-coupon-section">
+                  <h4>Coupon Code</h4>
+
+                  {!appliedCoupon ? (
+                    <div className="cart-coupon-input">
+                      <input
+                        type="text"
+                        placeholder="Enter coupon code"
+                        value={couponCode}
+                        onChange={(e) =>
+                          setCouponCode(e.target.value.toUpperCase())
+                        }
+                      />
+
+                      <button
+                        type="button"
+                        onClick={applyCoupon}
+                        disabled={checkingCoupon}
+                      >
+                        {checkingCoupon ? "Checking..." : "Apply"}
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="cart-coupon-applied">
+                      <div>
+                        <strong>{appliedCoupon.code}</strong>
+                        <span>Coupon applied!</span>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={removeCoupon}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {appliedCoupon && (
+                  <div className="cart-summary-row cart-discount">
+                    <span>Discount</span>
+                    <strong>
+                      -৳{appliedCoupon.discount.toFixed(2)}
+                    </strong>
+                  </div>
+                )}
+
+                <div className="cart-final-total">
+                  <span>Final Total</span>
+                  <strong>৳{finalTotal.toFixed(2)}</strong>
+                </div>
+
+                <div className="cart-delivery-section">
+                  <h4>Delivery Information</h4>
+
+                  <form onSubmit={handleCheckout}>
+
+                    <div className="cart-form-group">
+                      <label>Phone Number</label>
+                      <input
+                        type="tel"
+                        placeholder="01XXXXXXXXX"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        pattern="[0-9]{11}"
+                        maxLength="11"
+                        required
+                      />
+                    </div>
+
+                    <div className="cart-form-group">
+                      <label>Street Address</label>
+                      <textarea
+                        rows="2"
+                        placeholder="House, road, area"
+                        value={address}
+                        onChange={(e) => setAddress(e.target.value)}
+                        required
+                      />
+                    </div>
+
+                    <div className="cart-form-group">
+                      <label>City</label>
+                      <input
+                        type="text"
+                        placeholder="Your city"
+                        value={city}
+                        onChange={(e) => setCity(e.target.value)}
+                        required
+                      />
+                    </div>
+
+                    <div className="cart-form-group">
+                      <label>Postcode</label>
+                      <input
+                        type="text"
+                        placeholder="Your postcode"
+                        value={postcode}
+                        onChange={(e) => setPostcode(e.target.value)}
+                        required
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="cart-checkout-btn"
+                      disabled={placingOrder}
+                    >
+                      {placingOrder
+                        ? "Connecting to Payment..."
+                        : "Proceed to Payment →"}
+                    </button>
+                  </form>
+
+                  <p className="cart-secure-note">
+                    🔒 You will be redirected to the secure payment gateway.
+                  </p>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
         </div>
       </div>
     </div>
