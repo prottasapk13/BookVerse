@@ -20,6 +20,7 @@ const User = require("../models/User");
 const Book = require("../models/Book");
 const Order = require("../models/Order");
 const Coupon = require("../models/Coupon");
+const Vendor = require("../models/Vendor");
 
 jest.setTimeout(30000);
 
@@ -101,6 +102,7 @@ beforeEach(async () => {
     Order.deleteMany({}),
     Book.deleteMany({}),
     Coupon.deleteMany({}),
+    Vendor.deleteMany({}),
   ]);
 
   // Default successful SSLCommerz session response.
@@ -280,13 +282,13 @@ describe("Payment API", () => {
 
     // Mock successful SSLCommerz transaction validation.
     mockValidate.mockResolvedValue({
-  status: "VALID",
-  val_id: "TEST-VALIDATION-ID",
-  tran_id: order.transactionId,
-  amount: "360.00",
-  currency: "BDT",
-  risk_level: "0",
-});
+      status: "VALID",
+      val_id: "TEST-VALIDATION-ID",
+      tran_id: order.transactionId,
+      amount: "360.00",
+      currency: "BDT",
+      risk_level: "0",
+    });
 
     const callback = () =>
       request(app)
@@ -314,5 +316,76 @@ describe("Payment API", () => {
     expect(updatedCoupon.usedCount).toBe(1);
 
     expect(mockValidate).toHaveBeenCalledTimes(2);
+  });
+
+  test("should preserve separate vendor ownership in a mixed-vendor order", async () => {
+    const vendorUserA = await User.create({
+      name: "Vendor A",
+      email: "vendor-a@test.com",
+      password: "password123",
+      role: "customer",
+    });
+
+    const vendorUserB = await User.create({
+      name: "Vendor B",
+      email: "vendor-b@test.com",
+      password: "password123",
+      role: "customer",
+    });
+
+    const vendorA = await Vendor.create({
+      user: vendorUserA._id,
+      shopName: "Shop A",
+      phone: "01712345678",
+      address: "Sylhet",
+      status: "approved",
+    });
+
+    const vendorB = await Vendor.create({
+      user: vendorUserB._id,
+      shopName: "Shop B",
+      phone: "01812345678",
+      address: "Dhaka",
+      status: "approved",
+    });
+
+    const bookA = await createBook({
+      title: "Book from Shop A",
+      price: 300,
+      vendorId: vendorA._id,
+    });
+
+    const bookB = await createBook({
+      title: "Book from Shop B",
+      price: 500,
+      vendorId: vendorB._id,
+    });
+
+    const response = await initiatePayment({
+      items: [
+        { book: bookA._id, quantity: 1 },
+        { book: bookB._id, quantity: 1 },
+      ],
+      phone: "01712345678",
+      address: "Zindabazar",
+      city: "Sylhet",
+      postcode: "3100",
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.body.subtotal).toBe(800);
+
+    const order = await Order.findById(response.body.orderId);
+
+    expect(order).not.toBeNull();
+    expect(order.items).toHaveLength(2);
+
+    expect(order.items[0].vendorId.toString()).toBe(
+      vendorA._id.toString()
+    );
+
+    expect(order.items[1].vendorId.toString()).toBe(
+      vendorB._id.toString()
+    );
   });
 });
