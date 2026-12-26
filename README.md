@@ -1,124 +1,117 @@
 # 📚 BookVerse – Online Bookstore Management System
 
-BookVerse is a full-stack online bookstore management system developed as a university semester project using the **MERN stack**. The system allows customers to browse books, search and filter books, manage their shopping cart, place orders, and view their profiles and order history. Administrators can manage books, categories, users, inventory, and orders through an admin dashboard.
+BookVerse is a full-stack online bookstore application developed using the MERN stack as a university semester project. It provides a platform where customers can discover books, manage shopping carts, place orders, and explore their reading interests. Administrators and vendors can manage books and bookstore operations through dedicated dashboards.
 
-## 📖 Project Overview
+## 🌐 Live Demo
 
-The main goal of BookVerse is to provide a simple and user-friendly online platform for buying and managing books.
+- **Frontend:** https://book-verse-seven-wine.vercel.app/
+- **Backend:** https://bookverse-backend-hy7j.onrender.com/
+- **GitHub:** https://github.com/prottasapk13/BookVerse
 
-The system consists of two main parts:
-
-* **Frontend:** React.js application for customer and administrator interaction.
-* **Backend:** Node.js and Express.js REST API connected to MongoDB Atlas.
-
-## ✨ Main Features
+## ✨ Features
 
 ### 👤 Customer Features
-
-* User registration
-* User login and authentication
-* Browse books
-* Search books
-* Filter books by category
-* View book information
-* Add books to shopping cart
-* Update cart items
-* Remove items from cart
-* Place orders
-* View order history
-* View user profile
+- User registration and login
+- Secure authentication using JWT
+- Browse and search books
+- Filter books by category
+- Shopping cart management
+- Wishlist management
+- Book reviews and ratings
+- Apply discount coupons
+- Place orders and view order history
+- User profile management
+- Password recovery
 
 ### 👨‍💼 Administrator Features
+- Admin dashboard
+- Add, edit and delete books
+- Manage categories and inventory
+- Manage users and orders
+- Manage discount coupons
+- View bookstore statistics
+- Manage vendor applications
 
-* Admin dashboard
-* Add books
-* Update books
-* Delete books
-* Manage book categories
-* Manage inventory
-* View and manage orders
-* View and manage users
+### 🏪 Vendor Features
+- Vendor dashboard
+- Manage book listings
+- Track inventory
+- View vendor-related order information
+
+### 💳 Payment Features
+- Payment gateway integration
+- Payment initiation
+- Payment callback handling
+- Payment success, failure and cancellation handling
+- Payment verification implementation (live transaction not yet verified)
 
 ## 🛠️ Technology Stack
 
-### Frontend
-
-* React.js
-* Vite
-* Bootstrap 5
-* CSS3
-* JavaScript
-
-### Backend
-
-* Node.js
-* Express.js
-* REST API
-
-### Database
-
-* MongoDB Atlas
-* Mongoose
-
-### Authentication & Security
-
-* JSON Web Token (JWT)
-* bcryptjs
-* Environment variables
-
-### Development & Deployment
-
-* Git
-* GitHub
-* Vercel – Frontend deployment
-* Render – Backend deployment
-* Visual Studio Code
+| Technology | Purpose |
+|---|---|
+| React.js | Frontend |
+| Vite | Development and build tool |
+| Bootstrap 5 | UI framework |
+| CSS3 | Styling |
+| Node.js | Backend runtime |
+| Express.js | REST API |
+| MongoDB Atlas | Database |
+| Mongoose | Database modeling |
+| JWT | Authentication |
+| bcryptjs | Password hashing |
+| Jest | Backend testing |
+| Git & GitHub | Version control |
+| Vercel | Frontend deployment |
+| Render | Backend deployment |
 
 ## 📂 Project Structure
 
 ```text
 BookVerse/
 │
-├── src/                    # React frontend
+├── public/
+├── src/
 │   ├── components/
-│   ├── pages/
 │   ├── context/
-│   ├── assets/
+│   ├── pages/
 │   ├── App.jsx
 │   └── main.jsx
 │
-├── public/                 # Public frontend assets
-│
-├── server/                 # Node.js + Express backend
+├── server/
 │   ├── config/
 │   ├── middleware/
 │   ├── models/
 │   ├── routes/
+│   ├── __tests__/
+│   ├── app.js
 │   ├── server.js
-│   ├── seedBooks.js
 │   └── package.json
 │
-├── package.json            # Frontend configuration
+├── package.json
 ├── vite.config.js
-├── .gitignore
+├── vercel.json
 └── README.md
 ```
 
-## 🔐 Environment Variables
+## 🔗 API Route Groups
 
-Sensitive configuration values are stored in environment variables and are **not committed to GitHub**.
+| Route | Purpose |
+|---|---|
+| `/api/auth` | User authentication |
+| `/api/books` | Book management |
+| `/api/orders` | Order management |
+| `/api/admin` | Admin operations |
+| `/api/payment` | Payment processing |
+| `/api/reviews` | Book reviews and ratings |
+| `/api/wishlist` | Wishlist management |
+| `/api/coupons` | Discount coupons |
+## 🚀 Installation and Setup
 
-The backend uses a `.env` file containing configuration such as:
-
-```env
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_secret_key
-PORT=5000
-```
-
-The actual `.env` file is excluded through `.gitignore`.
-
-## 🚀 Running the Project Locally
+### Prerequisites
+- Node.js
+- npm
+- MongoDB Atlas account
+- Git
 
 ### 1. Clone the Repository
 
@@ -128,8 +121,6 @@ cd BookVerse
 ```
 
 ### 2. Install Frontend Dependencies
-
-From the project root:
 
 ```bash
 npm install
@@ -142,123 +133,63 @@ cd server
 npm install
 ```
 
-### 4. Configure Backend Environment Variables
+### 4. Configure Environment Variables
 
-Create:
+Create a `.env` file inside the `server` directory and configure the required environment variables.
 
-```text
-server/.env
-```
-
-and add the required MongoDB and JWT configuration.
+Do not upload secret keys, database credentials or payment credentials to GitHub.
 
 ### 5. Start the Backend
 
-Inside the `server` folder:
+From the `server` directory:
 
 ```bash
 npm start
 ```
 
-For development:
-
-```bash
-npm run dev
-```
-
 ### 6. Start the Frontend
 
-Open another terminal and return to the project root:
+Open another terminal:
 
 ```bash
-cd ..
+cd F:\bookverse
 npm run dev
 ```
 
-The Vite development server will provide the local frontend address.
+Open the local Vite URL shown in the terminal.
+
+## 🧪 Testing
+
+Backend tests are written using Jest.
+
+Run the tests from the `server` directory:
+
+```bash
+npm test -- --runInBand
+```
+
+The latest recorded test run passed **67 tests across 7 test suites**.
 
 ## 🌐 Deployment
 
-The BookVerse frontend and backend have been deployed separately.
+BookVerse uses:
 
-* **Frontend:** Vercel
-* **Backend:** Render
-* **Database:** MongoDB Atlas
+- **Vercel:** Frontend hosting
+- **Render:** Backend hosting
+- **MongoDB Atlas:** Cloud database
 
-The deployed frontend communicates with the deployed backend through REST API endpoints.
+## 🔐 Security
 
-**Live Frontend:**
-https://book-verse-seven-wine.vercel.app/
+- Password hashing with bcryptjs
+- JWT-based authentication
+- Protected API routes
+- Role-based authorization
+- Environment variables for sensitive configuration
 
-**Backend:**
-https://bookverse-backend-hy7j.onrender.com/
+## 🎯 Project Objective
 
-## 📊 API Route Groups
-
-The backend provides API routes for:
-
-```text
-/api/auth
-/api/books
-/api/orders
-/api/admin
-```
-
-These routes handle authentication, books, orders, categories, users, and administrative operations.
-
-## 🔄 System Workflow
-
-```text
-User
-  │
-  ▼
-React Frontend
-  │
-  │ REST API Requests
-  ▼
-Express.js Backend
-  │
-  ▼
-Mongoose
-  │
-  ▼
-MongoDB Atlas
-```
-
-## 🎯 Project Status
-
-The core BookVerse system has been implemented and deployed as part of the **CSE 323: Web Programming Lab** semester project.
-
-## 🔮 Future Enhancements
-
-Possible future improvements include:
-
-* Wishlist
-* Book reviews and ratings
-* Coupon system
-* Best-selling books section
-* Recently viewed books
-* Password reset
-* Email notifications
-* Sales reports
-* Dark mode
-* Online payment integration
-
-## 👨‍💻 Developer
-
-**Prottasa Chanda**
-
-Student ID: **232-115-084**
-
-Department of Computer Science & Engineering (CSE)
-
-Metropolitan University
-
-Course: **CSE 323 – Web Programming Lab**
-
-Supervisor: **Abu Jafar Md Jakaria**
-Senior Lecturer
+The objective of BookVerse is to develop a user-friendly online bookstore that demonstrates full-stack web development concepts, database management, authentication, REST API development, and deployment.
 
 ## 📄 License
 
-This project was developed for academic purposes as part of a university semester project.
+Developed for academic and educational purposes as a university semester project.
