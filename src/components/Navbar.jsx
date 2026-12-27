@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
@@ -48,11 +49,11 @@ function Navbar() {
       <div className="container navbar-inner">
 
         <Link className="navbar-logo" to="/">
-  <span className="logo-icon">❧</span>
-  <span className="logo-book">Book</span>
-  <span className="logo-verse">Verse</span>
-  <span className="logo-dot">.</span>
-</Link>
+          <span className="logo-icon">❧</span>
+          <span className="logo-book">Book</span>
+          <span className="logo-verse">Verse</span>
+          <span className="logo-dot">.</span>
+        </Link>
 
         <div className="navbar-links">
           <Link className="nav-link-custom" to="/">
@@ -61,6 +62,10 @@ function Navbar() {
 
           <Link className="nav-link-custom" to="/books">
             Books
+          </Link>
+
+          <Link className="nav-link-custom" to="/reviews">
+            Reviews
           </Link>
 
           <Link className="nav-link-custom" to="/cart">
@@ -125,6 +130,5 @@ function Navbar() {
     </nav>
   );
 }
-
 
 export default Navbar;

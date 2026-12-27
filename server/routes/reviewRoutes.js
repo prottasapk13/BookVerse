@@ -19,7 +19,11 @@ router.post("/:bookId", protect, async (req, res) => {
       });
     }
 
-    if (!Number.isInteger(Number(rating)) || rating < 1 || rating > 5) {
+    if (
+      !Number.isInteger(Number(rating)) ||
+      Number(rating) < 1 ||
+      Number(rating) > 5
+    ) {
       return res.status(400).json({
         message: "Rating must be between 1 and 5",
       });
@@ -66,6 +70,28 @@ router.post("/:bookId", protect, async (req, res) => {
 
     res.status(500).json({
       message: "Failed to submit review",
+    });
+  }
+});
+
+// GET ALL REVIEWS
+// GET /api/reviews
+router.get("/", async (req, res) => {
+  try {
+    const reviews = await Review.find()
+      .populate("user", "name")
+      .populate("book", "title author image")
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({
+      count: reviews.length,
+      reviews,
+    });
+  } catch (error) {
+    console.error("GET ALL REVIEWS ERROR:", error);
+
+    res.status(500).json({
+      message: "Failed to fetch reviews",
     });
   }
 });

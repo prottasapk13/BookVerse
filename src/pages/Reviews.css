@@ -1,0 +1,368 @@
+
+/* ==============================
+   BOOKVERSE REVIEWS PAGE
+============================== */
+
+.reviews-page {
+  min-height: 100vh;
+  padding: 65px 0 90px;
+  background: #FBF7F0;
+}
+
+/* HERO SECTION */
+
+.reviews-hero {
+  text-align: center;
+  max-width: 750px;
+  margin: 0 auto 55px;
+}
+
+.reviews-eyebrow {
+  display: inline-block;
+  color: #A47C42;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  margin-bottom: 17px;
+}
+
+.reviews-hero h1 {
+  color: #49344F;
+  font-size: clamp(34px, 5vw, 52px);
+  font-weight: 800;
+  margin-bottom: 18px;
+}
+
+.reviews-hero h1 span {
+  color: #B18442;
+}
+
+.reviews-hero p {
+  color: #756D72;
+  font-size: 16px;
+  line-height: 1.8;
+  max-width: 600px;
+  margin: 0 auto 28px;
+}
+
+.reviews-explore-button {
+  display: inline-block;
+  padding: 13px 27px;
+  border-radius: 9px;
+  background: #49344F;
+  color: #FFFFFF;
+  text-decoration: none;
+  font-weight: 600;
+  transition: 0.25s ease;
+}
+
+.reviews-explore-button:hover {
+  background: #70466F;
+  color: #FFFFFF;
+  transform: translateY(-3px);
+}
+
+/* SUMMARY */
+
+.reviews-summary {
+  max-width: 560px;
+  margin: 0 auto 75px;
+  padding: 30px;
+  background: #FFFFFF;
+  border: 1px solid #EAE0D5;
+  border-radius: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 65px;
+  box-shadow: 0 8px 25px rgba(73, 52, 79, 0.05);
+}
+
+.summary-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+
+.summary-item strong {
+  color: #49344F;
+  font-size: 32px;
+  font-weight: 800;
+}
+
+.summary-item span {
+  color: #82777C;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.summary-item strong .summary-star {
+  color: #C49A52;
+  font-size: 25px;
+}
+
+.summary-divider {
+  width: 1px;
+  height: 55px;
+  background: #E8DED4;
+}
+
+/* SECTION HEADING */
+
+.reviews-section-heading {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.reviews-section-heading > span {
+  color: #A47C42;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.reviews-section-heading h2 {
+  color: #49344F;
+  font-size: 32px;
+  font-weight: 800;
+  margin-top: 12px;
+}
+
+/* REVIEW CARD */
+
+.customer-review-card {
+  height: 100%;
+  min-height: 330px;
+  padding: 27px;
+  background: #FFFFFF;
+  border: 1px solid #EAE0D5;
+  border-radius: 16px;
+  box-shadow: 0 7px 22px rgba(73, 52, 79, 0.05);
+  display: flex;
+  flex-direction: column;
+  transition: 0.25s ease;
+}
+
+.customer-review-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 13px 30px rgba(73, 52, 79, 0.10);
+  border-color: #D5C3A5;
+}
+
+/* CUSTOMER INFO */
+
+.customer-review-top {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 20px;
+}
+
+.review-avatar {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  background: #EEE5F0;
+  color: #70466F;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.customer-review-top h4 {
+  color: #49344F;
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+
+.customer-review-top span {
+  color: #999097;
+  font-size: 12px;
+}
+
+/* STARS */
+
+.customer-review-stars {
+  color: #C49A52;
+  font-size: 19px;
+  letter-spacing: 3px;
+  margin-bottom: 14px;
+}
+
+/* COMMENT */
+
+.customer-review-comment {
+  color: #665E64;
+  font-size: 14px;
+  line-height: 1.8;
+  flex-grow: 1;
+  margin-bottom: 22px;
+  overflow-wrap: anywhere;
+}
+
+/* REVIEWED BOOK */
+
+.review-book-info {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 14px;
+  background: #FAF6F0;
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+
+.review-book-info img {
+  width: 43px;
+  height: 57px;
+  object-fit: cover;
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+
+.review-book-info div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.review-book-info span {
+  color: #A47C42;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.review-book-info strong {
+  color: #49344F;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.review-book-info small {
+  color: #8B8187;
+  font-size: 11px;
+}
+
+.customer-review-date {
+  color: #A49BA0;
+  font-size: 11px;
+  text-align: right;
+}
+
+/* EMPTY STATE */
+
+.reviews-empty {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 55px 25px;
+  text-align: center;
+  background: #FFFFFF;
+  border: 1px solid #EAE0D5;
+  border-radius: 16px;
+}
+
+.reviews-empty > span {
+  color: #B18442;
+  font-size: 45px;
+}
+
+.reviews-empty h3 {
+  color: #49344F;
+  font-size: 23px;
+  font-weight: 800;
+  margin: 15px 0 10px;
+}
+
+.reviews-empty p {
+  color: #82777C;
+  margin-bottom: 22px;
+}
+
+.reviews-empty a {
+  color: #70466F;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.reviews-empty a:hover {
+  color: #B18442;
+}
+
+/* ERROR */
+
+.reviews-error {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 22px;
+  text-align: center;
+  background: #F8E9E6;
+  color: #963E36;
+  border-radius: 10px;
+}
+
+/* LOADING */
+
+.reviews-loading {
+  min-height: 65vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: #FBF7F0;
+}
+
+.reviews-loading h3 {
+  color: #49344F;
+  font-size: 19px;
+}
+
+.reviews-spinner {
+  width: 43px;
+  height: 43px;
+  border: 4px solid #E8DED4;
+  border-top-color: #70466F;
+  border-radius: 50%;
+  animation: reviews-spin 0.8s linear infinite;
+}
+
+@keyframes reviews-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 576px) {
+  .reviews-page {
+    padding: 45px 0 65px;
+  }
+
+  .reviews-summary {
+    gap: 25px;
+    padding: 23px 12px;
+  }
+
+  .summary-item strong {
+    font-size: 26px;
+  }
+
+  .summary-item span {
+    font-size: 11px;
+  }
+
+  .reviews-section-heading h2 {
+    font-size: 25px;
+  }
+
+  .customer-review-card {
+    padding: 22px;
+  }
+}

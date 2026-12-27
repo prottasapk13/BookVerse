@@ -6,6 +6,7 @@ import Footer from "./components/Footer";
 
 import Home from "./pages/Home";
 import Books from "./pages/Books";
+import Reviews from "./pages/Reviews";
 import Cart from "./pages/Cart";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -74,23 +75,18 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/books" element={<Books />} />
+        <Route path="/reviews" element={<Reviews />} />
         <Route path="/cart" element={<Cart />} />
 
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-	      <Route path="/wishlist" element={<Wishlist />} />
+        <Route path="/wishlist" element={<Wishlist />} />
         <Route path="/become-vendor" element={<BecomeVendor />} />
         <Route path="/vendor/dashboard" element={<VendorDashboard />} />
 
         {/* Password Recovery */}
-        <Route
-          path="/forgot-password"
-          element={<ForgotPassword />}
-        />
-        <Route
-          path="/reset-password"
-          element={<ResetPassword />}
-        />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
 
         <Route path="/orders" element={<Orders />} />
         <Route path="/profile" element={<Profile />} />
